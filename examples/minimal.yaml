@@ -1,0 +1,26 @@
+title: 基本資料驗證與重試流程
+theme: clean
+legend: true
+nodes:
+  - type: start
+    id: start
+  - type: step
+    id: fetch_data
+    label: 讀取外部來源資料
+    sub: 檢查欄位完整性與編碼
+  - type: step
+    id: validate_data
+    label: 轉換並驗證資料格式
+  - type: decision
+    id: check_valid
+    label: 驗證全部通過？
+    pass_guard: "[是]"
+    branch_guard: "[否]"
+    goto: fetch_data
+    rail: left
+    rail_label: 重新讀取並修正
+  - type: step
+    id: write_output
+    label: 寫入最終輸出檔案
+  - type: end
+    id: end

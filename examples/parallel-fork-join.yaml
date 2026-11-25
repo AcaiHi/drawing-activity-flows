@@ -1,0 +1,109 @@
+title: 多管線自動化評測與驗證流程
+theme: clean
+legend: true
+phases:
+  - id: phase_prepare
+    title: 階段一：題組準備與模式分流
+    subtitle: 檢核測試設定並決定執行範圍
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: load_suite
+        label: 載入測試題組與評測設定
+        sub: 驗證案例路徑、時間上限與隨機種子
+        note:
+          side: right
+          text: "設定檔缺漏時立即中止\n避免浪費長時運算資源"
+      - type: choice
+        id: mode_gate
+        label: 啟用完整回歸基準模式？
+        merge: true
+        branches:
+          - guard: "[是]"
+            nodes:
+              - type: step
+                id: expand_full
+                label: 展開全量跨規模測試清單
+                sub: 納入所有案例規模與多組種子
+                color: blue
+          - guard: "[否]"
+            nodes:
+              - type: step
+                id: select_smoke
+                label: 篩選代表性快篩題組
+                sub: 優先驗證高風險邊界案例
+                color: teal
+
+  - id: phase_parallel
+    title: 階段二：多管線平行驗證
+    subtitle: 三組獨立管線同步執行與稽核
+    color: teal
+    nodes:
+      - type: fork
+        id: parallel_runners
+        label: 派發三組平行驗證管線
+        branches:
+          - label: 管線一：單元測試
+            nodes:
+              - type: step
+                id: run_unit
+                label: 執行核心單元測試套件
+                sub: 記錄通過率與執行耗時
+                color: teal
+              - type: step
+                id: audit_coverage
+                label: 稽核覆蓋率與競態條件
+                sub: 逐項檢查關鍵路徑門檻
+                color: teal
+          - label: 管線二：整合測試
+            nodes:
+              - type: step
+                id: run_integration
+                label: 執行端對端整合驗證
+                sub: 檢驗跨模組輸出一致性
+                color: blue
+          - label: 管線三：效能基準
+            nodes:
+              - type: step
+                id: run_bench
+                label: 執行微基準與記憶體分析
+                sub: 匯出吞吐量與配置次數
+                color: amber
+
+  - id: phase_report
+    title: 階段三：彙整檢核與報表交付
+    subtitle: 跨管線指標比對與回歸保護
+    color: charcoal
+    nodes:
+      - type: step
+        id: aggregate_results
+        label: 彙整跨管線評測指標
+        sub: 計算通過率、延遲分佈與回歸差異
+        note:
+          side: left
+          text: "僅比對共同基準指標\n排除環境偶發抖動"
+      - type: decision
+        id: check_stability
+        label: 統計結果通過穩定度檢核？
+        pass_guard: "[是]"
+        branch_guard: "[否]"
+        goto: parallel_runners
+        rail: left
+        rail_label: 重跑異常測試集
+        rail_color: amber
+      - type: step
+        id: export_report
+        label: 輸出基準報表與視覺化圖檔
+        sub: 封存摘要統計與檢核紀錄
+      - type: end
+        id: end
+
+links:
+  - from: export_report
+    to: load_suite
+    rail: right
+    style: dashed
+    color: slate
+    label: 回饋新設定至下一輪基準

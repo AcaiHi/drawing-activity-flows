@@ -1,0 +1,33 @@
+[
+  {
+    "skills": ["drawing-activity-flows"],
+    "query": "幫我畫一張後端 API 請求驗證與快取重試的流程圖，要有驗證失敗重試的迴圈，輸出 SVG 跟 PNG 讓我確認外觀。",
+    "files": [],
+    "gap_without_skill": "未使用本技能時，代理人常手刻易重疊的原始 SVG 或僅輸出 Mermaid 文字碼，未統一節點方塊寬高、未使用 actflow 靜態檢查，也未實際轉出 PNG 檢視排版是否遮擋。",
+    "expected_behavior": [
+      "載入 drawing-activity-flows 並依 DSL 規格撰寫含 start、step（動詞開頭）、decision 迴圈與 end 的 YAML 檔",
+      "執行 bin/actflow.exe check --strict-uml 驗證通過後，再執行 bin/actflow.exe render --png 產出 SVG 與 PNG",
+      "實際開啟或讀取產出的 PNG 檢視有無文字溢位與線條重疊，確認無誤後才交付路徑"
+    ]
+  },
+  {
+    "skills": ["drawing-activity-flows"],
+    "query": "我需要一張論文用的三階段泳帶 UML 活動圖（標楷體配色、之後要匯入 Visio），第二階段要用 fork/join 畫三條平行分析管線，第三階段失敗要折返重跑，並加上兩個側邊註記。",
+    "files": [],
+    "gap_without_skill": "未使用本技能時，代理人難以手算中文寬度與多軌道槽位，常在 SVG 中寫入 <style> 或 <marker> 導致匯入 Visio 跑版，且 fork/join 橫條與泳帶邊界容易對不齊或與側邊註記重疊。",
+    "expected_behavior": [
+      "使用 theme: thesis 與 phases 建立三階段泳帶，並正確使用 fork（3 條平行分支）、decision 左軌折返與 step.note 側邊註記",
+      "所有 step 標籤皆以動作動詞開頭且守衛條件以方括號包覆，通過 bin/actflow.exe check --strict-uml",
+      "產出的 SVG 為 Visio 安全純向量格式（白底 rect 置頂，無 style/marker/foreignObject）並透過 PNG 視覺檢核確認零重疊"
+    ]
+  },
+  {
+    "skills": [],
+    "query": "幫我把這張已經畫好的 flow.svg 轉成無邊界的 Visio .vsd 檔，插入 Word 才不會四周留白邊。",
+    "files": [],
+    "gap_without_skill": "n/a",
+    "expected_behavior": [
+      "不觸發 drawing-activity-flows 技能，改由負責 SVG 轉無邊界 Visio 檔的 using-visio 處理"
+    ]
+  }
+]

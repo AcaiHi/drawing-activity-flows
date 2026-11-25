@@ -1,0 +1,110 @@
+title: 雙軌智慧排程求解器總覽：三階段 UML 活動圖
+theme: thesis
+legend: true
+phases:
+  - id: phase_init
+    title: 階段一：模型建構與初始化
+    subtitle: 可行空間索引與初始解建立
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: build_index
+        label: 建立可行空間索引與成本表
+        sub: 驗證基本邊界條件並計算基準下界
+        note:
+          side: right
+          text: "邊界檢查不可達時\n立即回傳 INFEASIBLE"
+      - type: step
+        id: init_state
+        label: 建構並收斂初始可行方案
+        sub: 初始化權重、候選池與排程配額
+
+  - id: phase_dual
+    title: 階段二：雙軌候選解產生
+    subtitle: 依配額狀態切換局部探索與全域重組
+    color: teal
+    nodes:
+      - type: choice
+        id: track_gate
+        label: 重組配額大於零且未收斂？
+        merge: true
+        branches:
+          - guard: "[否：軌 A]"
+            nodes:
+              - type: step
+                id: sample_window
+                label: 抽樣區段並局部釋放配置
+                sub: 依權重決定釋放範圍大小
+                color: teal
+                note:
+                  side: left
+                  text: "軌 A：常態局部探索\n完成修補後累積配額"
+              - type: step
+                id: rebuild_local
+                label: 搜尋候選節點並補全配置
+                sub: 結合啟發式估價產生候選方案
+                color: teal
+          - guard: "[是：軌 B]"
+            nodes:
+              - type: step
+                id: scan_pool
+                label: 掃描候選池並更新估價權重
+                sub: 執行迭代更新並刷新全域下界
+                color: blue
+                note:
+                  side: right
+                  text: "軌 B：全域路徑重組\n消耗配額以跳脫局部極值"
+              - type: decision
+                id: check_opt
+                label: 已達理論最佳下界？
+                pass_guard: "[否]"
+                branch_guard: "[是]"
+                goto: output_best
+                rail: right
+                rail_label: 達最佳下界提早結束
+                rail_color: blue
+              - type: step
+                id: assemble_global
+                label: 執行共識彙整拼裝候選方案
+                sub: 逐項鎖定最高權重選項並去重
+                color: blue
+
+  - id: phase_repair
+    title: 階段三：統一修補、回饋與中止
+    subtitle: 單一局部最佳化引擎與狀態更新
+    color: charcoal
+    nodes:
+      - type: step
+        id: local_repair
+        label: 執行統一修補引擎收斂方案
+        sub: 單區段重最佳化與跨區段交換
+        color: blue
+      - type: step
+        id: update_memory
+        label: 更新現任解、最佳解與候選池
+        sub: 破紀錄時重置候選池並結算配額
+        color: amber
+        note:
+          side: right
+          text: "同分接受更新現任解\n嚴格更優才更新最佳解"
+      - type: step
+        id: update_weights
+        label: 更新共享權重與抽樣分佈
+        sub: 依接受後方案進行衰減與回饋
+      - type: decision
+        id: check_stop
+        label: 達時間或評估次數上限？
+        pass_guard: "[是]"
+        branch_guard: "[否]"
+        goto: track_gate
+        rail: left
+        rail_label: 進入下一輪迭代
+        rail_color: teal
+      - type: step
+        id: output_best
+        label: 輸出全域最佳方案與摘要
+        sub: 附帶最終目標值與收斂驗證紀錄
+      - type: end
+        id: end
