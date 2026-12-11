@@ -49,14 +49,14 @@ func printUsage() {
 	fmt.Fprint(os.Stderr, `actflow - UML activity flow SVG generator (pure Visio-safe SVG)
 
 Usage:
-  actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--width-mm N]
-  actflow check  <in.yaml> [--strict-uml]
+  actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--lang auto|zh|en] [--width-mm N]
+  actflow check  <in.yaml> [--strict-uml] [--lang auto|zh|en]
   actflow init   <out.yaml> [--template minimal|swimlane] [--force]
 `)
 }
 
 func cmdRender(args []string) int {
-	var inPath, outPath, themeOverride string
+	var inPath, outPath, themeOverride, langOverride string
 	var emitPNG, openAfter bool
 	scale := 2.0
 	widthMM := -1.0
@@ -65,7 +65,7 @@ func cmdRender(args []string) int {
 		a := args[i]
 		switch {
 		case a == "-h" || a == "--help":
-			fmt.Fprintln(os.Stderr, "Usage: actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--width-mm N]")
+			fmt.Fprintln(os.Stderr, "Usage: actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--lang auto|zh|en] [--width-mm N]")
 			return 0
 		case a == "-o" || a == "--output":
 			if i+1 >= len(args) {
@@ -111,6 +111,15 @@ func cmdRender(args []string) int {
 			themeOverride = args[i]
 		case strings.HasPrefix(a, "--theme="):
 			themeOverride = strings.TrimPrefix(a, "--theme=")
+		case a == "--lang":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "error: --lang requires a value (auto|zh|en)")
+				return 2
+			}
+			i++
+			langOverride = args[i]
+		case strings.HasPrefix(a, "--lang="):
+			langOverride = strings.TrimPrefix(a, "--lang=")
 		case a == "--width-mm":
 			if i+1 >= len(args) {
 				fmt.Fprintln(os.Stderr, "error: --width-mm requires a float value")
@@ -156,6 +165,9 @@ func cmdRender(args []string) int {
 
 	if themeOverride != "" {
 		diag.Theme = strings.ToLower(strings.TrimSpace(themeOverride))
+	}
+	if langOverride != "" {
+		diag.ApplyLang(langOverride)
 	}
 	if widthMM >= 0 {
 		diag.WidthMM = widthMM
@@ -222,17 +234,26 @@ func cmdRender(args []string) int {
 }
 
 func cmdCheck(args []string) int {
-	var inPath string
+	var inPath, langOverride string
 	var strictUML bool
 
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		switch {
 		case a == "-h" || a == "--help":
-			fmt.Fprintln(os.Stderr, "Usage: actflow check <in.yaml> [--strict-uml]")
+			fmt.Fprintln(os.Stderr, "Usage: actflow check <in.yaml> [--strict-uml] [--lang auto|zh|en]")
 			return 0
 		case a == "--strict-uml":
 			strictUML = true
+		case a == "--lang":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "error: --lang requires a value (auto|zh|en)")
+				return 2
+			}
+			i++
+			langOverride = args[i]
+		case strings.HasPrefix(a, "--lang="):
+			langOverride = strings.TrimPrefix(a, "--lang=")
 		case strings.HasPrefix(a, "-"):
 			fmt.Fprintf(os.Stderr, "error: unknown flag %q\n", a)
 			return 2
@@ -254,6 +275,9 @@ func cmdCheck(args []string) int {
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "ERROR [yaml]: %v\n", err)
 		return 1
+	}
+	if langOverride != "" {
+		diag.ApplyLang(langOverride)
 	}
 
 	res := model.Check(diag, strictUML)

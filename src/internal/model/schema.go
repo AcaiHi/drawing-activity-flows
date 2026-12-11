@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"unicode"
 
 	"gopkg.in/yaml.v3"
 )
@@ -13,6 +14,7 @@ import (
 type Diagram struct {
 	Title    string   `yaml:"title"`
 	Theme    string   `yaml:"theme"`
+	Lang     string   `yaml:"lang"` // auto | zh | en (default auto)
 	Legend   *bool    `yaml:"legend"`
 	BoxWidth int      `yaml:"box_width"`
 	WidthMM  float64  `yaml:"width_mm"`
@@ -67,8 +69,10 @@ type Node struct {
 	Merge    *bool     `yaml:"merge"` // choice only, default true
 
 	// Internal metadata populated during normalization.
-	AutoID     bool `yaml:"-"`
-	PhaseIndex int  `yaml:"-"`
+	AutoID          bool `yaml:"-"`
+	AutoPassGuard   bool `yaml:"-"`
+	AutoBranchGuard bool `yaml:"-"`
+	PhaseIndex      int  `yaml:"-"`
 }
 
 // Link defines an explicit cross-stage rail arc between two nodes.
@@ -125,6 +129,7 @@ func (d *Diagram) Normalize() {
 	} else {
 		d.Theme = strings.ToLower(strings.TrimSpace(d.Theme))
 	}
+	d.Lang = strings.ToLower(strings.TrimSpace(d.Lang))
 
 	autoSeq := 0
 	var normNodes func(nodes []*Node, phaseIdx int)
@@ -149,10 +154,10 @@ func (d *Diagram) Normalize() {
 			}
 			if n.Type == "decision" {
 				if strings.TrimSpace(n.PassGuard) == "" {
-					n.PassGuard = "[是]"
+					n.AutoPassGuard = true
 				}
 				if strings.TrimSpace(n.BranchGuard) == "" {
-					n.BranchGuard = "[否]"
+					n.AutoBranchGuard = true
 				}
 				n.Rail = strings.ToLower(strings.TrimSpace(n.Rail))
 				n.RailStyle = strings.ToLower(strings.TrimSpace(n.RailStyle))
@@ -194,6 +199,104 @@ func (d *Diagram) Normalize() {
 			lk.Style = "dashed"
 		}
 	}
+
+	d.applyAutoGuards()
+}
+
+// EffectiveLang resolves the diagram's display language to "zh" or "en".
+// When Lang is empty or "auto", it inspects diagram text for CJK runes.
+func (d *Diagram) EffectiveLang() string {
+	switch strings.ToLower(strings.TrimSpace(d.Lang)) {
+	case "en":
+		return "en"
+	case "zh":
+		return "zh"
+	}
+	if d.hasCJKText() {
+		return "zh"
+	}
+	return "en"
+}
+
+// ApplyLang overrides Diagram.Lang and refreshes auto-filled decision guards accordingly.
+func (d *Diagram) ApplyLang(lang string) {
+	d.Lang = strings.ToLower(strings.TrimSpace(lang))
+	d.applyAutoGuards()
+}
+
+func (d *Diagram) applyAutoGuards() {
+	passDef, branchDef := "[是]", "[否]"
+	if d.EffectiveLang() == "en" {
+		passDef, branchDef = "[Yes]", "[No]"
+	}
+	d.WalkNodes(func(n *Node) {
+		if n.Type != "decision" {
+			return
+		}
+		if n.AutoPassGuard {
+			n.PassGuard = passDef
+		}
+		if n.AutoBranchGuard {
+			n.BranchGuard = branchDef
+		}
+	})
+}
+
+func (d *Diagram) hasCJKText() bool {
+	if containsCJK(d.Title) {
+		return true
+	}
+	for _, p := range d.Phases {
+		if p != nil && (containsCJK(p.Title) || containsCJK(p.Subtitle)) {
+			return true
+		}
+	}
+	found := false
+	d.WalkNodes(func(n *Node) {
+		if found {
+			return
+		}
+		if containsCJK(n.Label) || containsCJK(n.Sub) || containsCJK(n.RailLabel) {
+			found = true
+			return
+		}
+		if !n.AutoPassGuard && containsCJK(n.PassGuard) {
+			found = true
+			return
+		}
+		if !n.AutoBranchGuard && containsCJK(n.BranchGuard) {
+			found = true
+			return
+		}
+		if n.Note != nil && containsCJK(n.Note.Text) {
+			found = true
+			return
+		}
+		for _, br := range n.Branches {
+			if br != nil && (containsCJK(br.Guard) || containsCJK(br.Label)) {
+				found = true
+				return
+			}
+		}
+	})
+	if found {
+		return true
+	}
+	for _, lk := range d.Links {
+		if lk != nil && containsCJK(lk.Label) {
+			return true
+		}
+	}
+	return false
+}
+
+func containsCJK(s string) bool {
+	for _, r := range s {
+		if unicode.Is(unicode.Han, r) || (r >= 0x3000 && r <= 0x303F) || (r >= 0xFF00 && r <= 0xFFEF) {
+			return true
+		}
+	}
+	return false
 }
 
 // WalkNodes visits every non-nil node in pre-order across phases/nodes/branches.

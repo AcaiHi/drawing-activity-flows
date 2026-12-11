@@ -40,17 +40,17 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 1. Phase swimbands (background fill, left 4px accent bar, divider lines).
 	if len(sc.Phases) > 0 {
-		b.WriteString("\n<!-- 階段泳帶底色 -->\n")
+		b.WriteString("\n<!-- Phase swimband fills -->\n")
 		for _, ph := range sc.Phases {
 			fmt.Fprintf(&b, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>`+"\n",
 				f(ph.X), f(ph.Y), f(ph.W), f(ph.H), ph.Fill)
 		}
-		b.WriteString("<!-- 左側階段色條 -->\n")
+		b.WriteString("<!-- Phase left accent bars -->\n")
 		for _, ph := range sc.Phases {
 			fmt.Fprintf(&b, `<rect x="%s" y="%s" width="4" height="%s" fill="%s"/>`+"\n",
 				f(ph.X), f(ph.Y), f(ph.H), ph.Color)
 		}
-		b.WriteString("<!-- 泳帶分隔水平線 -->\n")
+		b.WriteString("<!-- Phase dividers -->\n")
 		fmt.Fprintf(&b, `<g stroke="%s" stroke-width="1">`+"\n", th.DividerStroke)
 		for _, ph := range sc.Phases {
 			fmt.Fprintf(&b, `<line x1="%s" y1="%s" x2="%s" y2="%s"/>`+"\n",
@@ -61,7 +61,7 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 2. Main spine & branch control-flow lines + explicit polygon arrowheads.
 	if len(sc.FlowEdges) > 0 {
-		b.WriteString("\n<!-- 主軸與分支控制流 -->\n")
+		b.WriteString("\n<!-- Control flow edges -->\n")
 		for _, e := range sc.FlowEdges {
 			fmt.Fprintf(&b, `<path d="%s" stroke="%s" stroke-width="%s" fill="none"/>`+"\n",
 				e.PathD, e.Stroke, f(e.Width))
@@ -76,7 +76,7 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 3. Left/Right orthogonal rails (decision loops/skips + cross-stage links).
 	if len(sc.Rails) > 0 {
-		b.WriteString("\n<!-- 左右通道連線 -->\n")
+		b.WriteString("\n<!-- Side rails -->\n")
 		for _, r := range sc.Rails {
 			dashAttr := ""
 			if r.Dash != "" {
@@ -90,7 +90,7 @@ func ToSVG(sc *layout.Scene) string {
 	}
 
 	// 4. UML Nodes (start, end, step, decision, choice, fork/join bars).
-	b.WriteString("\n<!-- 流程節點 -->\n")
+	b.WriteString("\n<!-- UML nodes -->\n")
 	for _, pn := range sc.Nodes {
 		switch pn.Type {
 		case "start":
@@ -124,14 +124,14 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 5. Merge diamonds (choice merges & rail-entry merges).
 	if len(sc.MergeDiamonds) > 0 {
-		b.WriteString("\n<!-- 匯合節點 -->\n")
+		b.WriteString("\n<!-- Merge nodes -->\n")
 		for _, dm := range sc.MergeDiamonds {
 			writeDiamond(&b, dm)
 		}
 	}
 
 	// 6. Step labels and subtitles (each line as its own <text> element).
-	b.WriteString("\n<!-- 活動節點文字 -->\n")
+	b.WriteString("\n<!-- Step labels -->\n")
 	for _, pn := range sc.Nodes {
 		if pn.Type != "step" {
 			continue
@@ -162,7 +162,7 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 7. Guards, decision questions, choice/fork labels, and fork branch pills.
 	if len(sc.Texts) > 0 {
-		b.WriteString("\n<!-- 條件與分支標籤 -->\n")
+		b.WriteString("\n<!-- Guard and branch labels -->\n")
 		for _, t := range sc.Texts {
 			if t.Pill != nil {
 				pf := t.PillFill
@@ -200,7 +200,7 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 9. Phase titles & subtitles.
 	if len(sc.Phases) > 0 {
-		b.WriteString("\n<!-- 階段標題 -->\n")
+		b.WriteString("\n<!-- Phase headers -->\n")
 		for _, ph := range sc.Phases {
 			fmt.Fprintf(&b, `<text x="%s" y="%s" font-family="%s" font-size="12" font-weight="bold" fill="%s">%s</text>`+"\n",
 				f(ph.TitleX), f(ph.TitleY), escAttr(th.FontFamily), ph.Color, esc(ph.Title))
@@ -213,7 +213,7 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 10. Callout notes (colored dot + quadratic Bezier arc + multi-line text).
 	if len(sc.Notes) > 0 {
-		b.WriteString("\n<!-- 概念備註 -->\n")
+		b.WriteString("\n<!-- Callout notes -->\n")
 		for _, nt := range sc.Notes {
 			dashAttr := ""
 			if nt.Dash != "" {
@@ -236,7 +236,7 @@ func ToSVG(sc *layout.Scene) string {
 
 	// 11. Bottom dynamic legend.
 	if sc.Legend != nil && len(sc.Legend.Entries) > 0 {
-		b.WriteString("\n<!-- 圖例 -->\n")
+		b.WriteString("\n<!-- Legend -->\n")
 		cy := sc.Legend.Y
 		for _, entry := range sc.Legend.Entries {
 			x := entry.X

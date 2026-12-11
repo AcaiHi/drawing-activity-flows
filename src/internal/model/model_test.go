@@ -120,6 +120,16 @@ nodes:
 			wantRule: "theme",
 		},
 		{
+			name: "invalid lang",
+			yaml: `
+lang: fr
+nodes:
+  - type: start
+  - type: end
+`,
+			wantRule: "lang",
+		},
+		{
 			name: "bad link target",
 			yaml: `
 nodes:
@@ -191,5 +201,66 @@ nodes:
 	}
 	if !strings.Contains(joined, "strict-uml") {
 		t.Fatalf("expected strict-uml rule tag in warnings: %s", joined)
+	}
+}
+
+func TestLanguageDetectionAndExplicitOverride(t *testing.T) {
+	enYAML := `
+title: Build Pipeline
+nodes:
+  - type: start
+  - type: step
+    id: s1
+    label: Build project
+  - type: decision
+    id: d1
+    label: Tests passed?
+    goto: s1
+  - type: end
+`
+	d, err := model.ParseYAML([]byte(enYAML))
+	if err != nil {
+		t.Fatalf("ParseYAML: %v", err)
+	}
+	if got := d.EffectiveLang(); got != "en" {
+		t.Fatalf("expected auto lang en, got %q", got)
+	}
+	var dec *model.Node
+	d.WalkNodes(func(n *model.Node) {
+		if n.ID == "d1" {
+			dec = n
+		}
+	})
+	if dec == nil || dec.PassGuard != "[Yes]" || dec.BranchGuard != "[No]" {
+		t.Fatalf("expected English auto guards [Yes]/[No], got %q / %q", dec.PassGuard, dec.BranchGuard)
+	}
+
+	// Explicit override to zh refreshes auto guards.
+	d.ApplyLang("zh")
+	if d.EffectiveLang() != "zh" || dec.PassGuard != "[是]" || dec.BranchGuard != "[否]" {
+		t.Fatalf("ApplyLang(zh) failed: lang=%q guards=%q/%q", d.EffectiveLang(), dec.PassGuard, dec.BranchGuard)
+	}
+
+	// Mixed CJK + English auto-detects zh, explicit lang: en overrides it.
+	mixedYAML := `
+title: API 呼叫流程
+lang: en
+nodes:
+  - type: start
+  - type: step
+    id: s1
+    label: Call API 並驗證
+  - type: decision
+    id: d1
+    label: OK?
+    goto: s1
+  - type: end
+`
+	dm, err := model.ParseYAML([]byte(mixedYAML))
+	if err != nil {
+		t.Fatalf("ParseYAML mixed: %v", err)
+	}
+	if dm.EffectiveLang() != "en" {
+		t.Fatalf("expected explicit lang en to override CJK auto-detect, got %q", dm.EffectiveLang())
 	}
 }

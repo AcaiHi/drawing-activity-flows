@@ -146,6 +146,18 @@ func ValidNames() []string {
 	return []string{"thesis", "clean", "bw"}
 }
 
+// FontFamilyForLang selects an English-friendly font stack when lang is "en"
+// while preserving CJK-first stacks for "zh".
+func (t Theme) FontFamilyForLang(lang string) string {
+	if strings.EqualFold(strings.TrimSpace(lang), "en") {
+		if t.Name == "clean" {
+			return "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+		}
+		return "'Times New Roman', Georgia, serif"
+	}
+	return t.FontFamily
+}
+
 // PhaseSwatch resolves a phase's swatch by explicit color key/hex or index fallback.
 func (t Theme) PhaseSwatch(colorKey string, idx int) Swatch {
 	key := strings.ToLower(strings.TrimSpace(colorKey))

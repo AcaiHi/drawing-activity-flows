@@ -270,6 +270,9 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 		return nil, fmt.Errorf("nil diagram")
 	}
 
+	lang := d.EffectiveLang()
+	th.FontFamily = th.FontFamilyForLang(lang)
+
 	sc := &Scene{
 		WidthMM:  d.WidthMM,
 		Title:    d.Title,
@@ -1303,7 +1306,7 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 	}
 
 	// Check legend width and center diagram horizontally if canvas expands for legend.
-	legendLayout := buildLegend(sc, intents, d.ShowLegend(), contentBottomY)
+	legendLayout := buildLegend(sc, intents, d.ShowLegend(), lang, contentBottomY)
 	if legendLayout != nil {
 		totalLegW := legendTotalWidth(legendLayout)
 		if totalLegW+40.0 > canvasW {
@@ -1974,7 +1977,7 @@ func maxSlotCount(slots map[string]int) int {
 	return m
 }
 
-func buildLegend(sc *Scene, intents []railIntent, show bool, bottomY float64) *LegendLayout {
+func buildLegend(sc *Scene, intents []railIntent, show bool, lang string, bottomY float64) *LegendLayout {
 	if !show {
 		return nil
 	}
@@ -2031,26 +2034,47 @@ func buildLegend(sc *Scene, intents []railIntent, show bool, bottomY float64) *L
 		})
 	}
 
+	labels := map[string]string{
+		"start_end": "初始／終止",
+		"step":      "活動節點",
+		"diamond":   "決策／匯合",
+		"fork":      "平行分叉／匯合",
+		"loop":      "主迴圈折返",
+		"skip":      "條件跳轉",
+		"link":      "跨階段連線",
+	}
+	if lang == "en" {
+		labels = map[string]string{
+			"start_end": "Start / End",
+			"step":      "Activity",
+			"diamond":   "Decision / Merge",
+			"fork":      "Fork / Join",
+			"loop":      "Loop",
+			"skip":      "Conditional Jump",
+			"link":      "Cross-Phase Link",
+		}
+	}
+
 	if hasStartEnd {
-		add("start_end", "初始／終止", sc.Theme.StartEndFill, "", 30)
+		add("start_end", labels["start_end"], sc.Theme.StartEndFill, "", 30)
 	}
 	if hasStep {
-		add("step", "活動節點", sc.Theme.SpineStroke, "", 24)
+		add("step", labels["step"], sc.Theme.SpineStroke, "", 24)
 	}
 	if hasDiamond {
-		add("diamond", "決策／匯合", sc.Theme.SpineStroke, "", 18)
+		add("diamond", labels["diamond"], sc.Theme.SpineStroke, "", 18)
 	}
 	if hasFork {
-		add("fork", "平行分叉／匯合", sc.Theme.ForkBarFill, "", 24)
+		add("fork", labels["fork"], sc.Theme.ForkBarFill, "", 24)
 	}
 	if hasLoop {
-		add("loop", "主迴圈折返", loopColor, loopDash, 28)
+		add("loop", labels["loop"], loopColor, loopDash, 28)
 	}
 	if hasSkip {
-		add("skip", "條件跳轉", skipColor, skipDash, 28)
+		add("skip", labels["skip"], skipColor, skipDash, 28)
 	}
 	if hasLink {
-		add("link", "跨階段連線", linkColor, linkDash, 28)
+		add("link", labels["link"], linkColor, linkDash, 28)
 	}
 
 	if len(entries) == 0 {

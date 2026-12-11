@@ -69,3 +69,38 @@ func TestCLIDestructiveInvalidInputs(t *testing.T) {
 		t.Fatalf("expected non-zero exit code for rendering invalid YAML")
 	}
 }
+
+func TestCLILangOverride(t *testing.T) {
+	tmp := t.TempDir()
+	yamlPath := filepath.Join(tmp, "mixed.yaml")
+	yml := `title: Mixed 範例
+nodes:
+  - type: start
+  - type: step
+    id: s1
+    label: Process data
+  - type: decision
+    id: d1
+    label: Ready?
+    goto: s1
+  - type: end
+`
+	if err := os.WriteFile(yamlPath, []byte(yml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	svgPath := filepath.Join(tmp, "en.svg")
+	if code := run([]string{"render", yamlPath, "-o", svgPath, "--lang", "en"}); code != 0 {
+		t.Fatalf("render --lang en failed with code %d", code)
+	}
+	raw, err := os.ReadFile(svgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svg := string(raw)
+	if !strings.Contains(svg, "Start / End") || !strings.Contains(svg, "[Yes]") || strings.Contains(svg, "初始／終止") {
+		t.Fatalf("expected --lang en to force English legend and guards")
+	}
+	if code := run([]string{"check", yamlPath, "--lang", "invalid"}); code == 0 {
+		t.Fatalf("expected invalid --lang to fail check")
+	}
+}
