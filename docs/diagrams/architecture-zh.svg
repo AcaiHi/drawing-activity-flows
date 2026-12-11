@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="824" height="804" viewBox="0 0 824 804">
+<rect x="0" y="0" width="824" height="804" fill="#FFFFFF"/>
+<title>actflow 宣告式 UML 活動圖編譯管線</title>
+
+<!-- Phase swimband fills -->
+<rect x="4" y="4" width="816" height="243.7" fill="#F8FAFC"/>
+<rect x="4" y="249.7" width="816" height="242" fill="#F0FDFA"/>
+<rect x="4" y="493.7" width="816" height="273" fill="#F8FAFC"/>
+<!-- Phase left accent bars -->
+<rect x="4" y="4" width="4" height="243.7" fill="#475569"/>
+<rect x="4" y="249.7" width="4" height="242" fill="#0D9488"/>
+<rect x="4" y="493.7" width="4" height="273" fill="#1E293B"/>
+<!-- Phase dividers -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="248.7" x2="820" y2="248.7"/>
+<line x1="4" y1="492.7" x2="820" y2="492.7"/>
+<line x1="4" y1="767.7" x2="820" y2="767.7"/>
+</g>
+
+<!-- Control flow edges -->
+<path d="M424 36 V67.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 121.7 V133.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 187.7 V199.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 229.7 V349.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M166 360.7 V392.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M166 446.7 V462.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 360.7 V392.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 446.7 V462.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M682 360.7 V392.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M682 446.7 V462.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 473.7 V505.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M410 589.7 H303 Q295 589.7 295 597.7 V623.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M295 677.7 V695.7 Q295 703.7 303 703.7 H407" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M438 589.7 H545 Q553 589.7 553 597.7 V623.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M553 677.7 V695.7 Q553 703.7 545 703.7 H441" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 559.7 V571.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M424 712.7 V724.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="424,73.7 420.5,66.7 427.5,66.7" fill="#334155"/>
+<polygon points="424,139.7 420.5,132.7 427.5,132.7" fill="#334155"/>
+<polygon points="424,205.7 420.5,198.7 427.5,198.7" fill="#334155"/>
+<polygon points="424,355.7 420.5,348.7 427.5,348.7" fill="#334155"/>
+<polygon points="166,398.7 162.5,391.7 169.5,391.7" fill="#334155"/>
+<polygon points="166,468.7 162.5,461.7 169.5,461.7" fill="#334155"/>
+<polygon points="424,398.7 420.5,391.7 427.5,391.7" fill="#334155"/>
+<polygon points="424,468.7 420.5,461.7 427.5,461.7" fill="#334155"/>
+<polygon points="682,398.7 678.5,391.7 685.5,391.7" fill="#334155"/>
+<polygon points="682,468.7 678.5,461.7 685.5,461.7" fill="#334155"/>
+<polygon points="424,511.7 420.5,504.7 427.5,504.7" fill="#334155"/>
+<polygon points="295,629.7 291.5,622.7 298.5,622.7" fill="#334155"/>
+<polygon points="413,703.7 406,700.2 406,707.2" fill="#334155"/>
+<polygon points="553,629.7 549.5,622.7 556.5,622.7" fill="#334155"/>
+<polygon points="435,703.7 442,700.2 442,707.2" fill="#334155"/>
+<polygon points="424,577.7 420.5,570.7 427.5,570.7" fill="#334155"/>
+<polygon points="424,730.7 420.5,723.7 427.5,723.7" fill="#334155"/>
+
+<!-- Side rails -->
+<path d="M410 217.7 H32 Q24 217.7 24 209.7 V65.7 Q24 57.7 32 57.7 H417.5" stroke="#D97706" stroke-width="1.8" fill="none"/>
+<polygon points="424,57.7 416.5,53.9 416.5,61.5" fill="#D97706"/>
+
+<!-- UML nodes -->
+<circle cx="424" cy="29" r="7" fill="#0F172A"/>
+<rect x="310" y="73.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="310" y="139.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<polygon points="424,205.7 438,217.7 424,229.7 410,217.7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="52" y="398.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="310" y="398.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="568" y="398.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<rect x="138" y="355.7" width="572" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="138" y="468.7" width="572" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="310" y="511.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="181" y="629.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="439" y="629.7" width="228" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="424,577.7 438,589.7 424,601.7 410,589.7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<circle cx="424" cy="739.7" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="424" cy="739.7" r="5" fill="#0F172A"/>
+
+<!-- Merge nodes -->
+<polygon points="424,694.7 435,703.7 424,712.7 413,703.7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+
+<!-- Step labels -->
+<text x="424" y="93.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">接收 YAML 流程定義並規範預設值</text>
+<text x="424" y="109.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">自動偵測中英文語系與守衛條件</text>
+<text x="424" y="159.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">執行結構參照與嚴格 UML 檢核</text>
+<text x="424" y="175.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">檢查起終點、ID 唯一性與動作命名</text>
+<text x="166" y="426.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">計算中英文字寬與統一活動方塊尺寸</text>
+<text x="424" y="426.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">分配左右折返槽位與外側備註錨點</text>
+<text x="682" y="426.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">建立階段泳帶、虛線框與圖例</text>
+<text x="424" y="531.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">輸出純呈現屬性 Visio 安全 SVG</text>
+<text x="424" y="547.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">白底置頂、無 style/marker/foreignObject</text>
+<text x="295" y="649.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">依序呼叫跨平台渲染器輸出 PNG</text>
+<text x="295" y="665.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">PyMuPDF / resvg / rsvg-convert / 瀏覽器</text>
+<text x="553" y="657.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">保留純向量 SVG 直接交付</text>
+
+<!-- Guard and branch labels -->
+<text x="446" y="221.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">靜態驗證全數通過？</text>
+<text x="404" y="211.7" text-anchor="end" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[否]</text>
+<text x="431" y="242.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[是]</text>
+<text x="434" y="348.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" font-weight="bold" fill="#0D9488">平行計算核心排版幾何</text>
+<rect x="135.06" y="367.7" width="61.88" height="16" rx="3" fill="#F0FDFA"/>
+<text x="166" y="379.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">節點與字寬</text>
+<rect x="393.06" y="367.7" width="61.88" height="16" rx="3" fill="#F0FDFA"/>
+<text x="424" y="379.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">軌道與註記</text>
+<rect x="651.06" y="367.7" width="61.88" height="16" rx="3" fill="#F0FDFA"/>
+<text x="682" y="379.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">泳帶與圖例</text>
+<text x="424" y="613.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">需要高解析 PNG 預覽？</text>
+<text x="352.5" y="583.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[是]</text>
+<text x="495.5" y="583.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[否]</text>
+<text x="219" y="230.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#D97706">修正語法後重檢</text>
+
+<!-- Phase headers -->
+<text x="42" y="26" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#475569">階段一：規格載入與靜態檢核</text>
+<text x="42" y="41" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">解析 YAML 並驗證 UML 控制流</text>
+<text x="42" y="271.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#0D9488">階段二：零重疊幾何排版引擎</text>
+<text x="42" y="286.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">統一節點尺寸與自動通道分流</text>
+<text x="42" y="515.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#1E293B">階段三：純淨向量輸出與預覽</text>
+<text x="42" y="530.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">Visio 安全 SVG 與跨平台高解析 PNG</text>
+
+<!-- Callout notes -->
+<path d="M546 535.7 Q572 517.7 598 529.7" stroke="#1E293B" stroke-width="1" fill="none"/>
+<circle cx="546" cy="535.7" r="3.2" fill="#1E293B"/>
+<text x="604" y="532.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">支援 font_family: inherit</text>
+<text x="604" y="545.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">可直接嵌入網頁或轉 VSD</text>
+
+<!-- Legend -->
+<circle cx="170.33" cy="786.7" r="5" fill="#0F172A"/>
+<circle cx="187.33" cy="786.7" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="187.33" cy="786.7" r="3.5" fill="#0F172A"/>
+<text x="201.33" y="790.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">初始／終止</text>
+<rect x="271.2" y="779.7" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="301.2" y="790.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">活動節點</text>
+<polygon points="370.1,779.7 379.1,786.7 370.1,793.7 361.1,786.7" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="385.1" y="790.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">決策／匯合</text>
+<rect x="454.98" y="784.45" width="24" height="4.5" rx="2" fill="#0F172A"/>
+<line x1="460.98" y1="788.95" x2="460.98" y2="793.7" stroke="#0F172A" stroke-width="1.1"/>
+<line x1="472.98" y1="788.95" x2="472.98" y2="793.7" stroke="#0F172A" stroke-width="1.1"/>
+<text x="484.98" y="790.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">平行分叉／匯合</text>
+<line x1="574.8" y1="786.7" x2="596.3" y2="786.7" stroke="#D97706" stroke-width="1.8"/>
+<polygon points="602.8,786.7 595.3,782.9 595.3,790.5" fill="#D97706"/>
+<text x="608.8" y="790.2" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">主迴圈折返</text>
+</svg>

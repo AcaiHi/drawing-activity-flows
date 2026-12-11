@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="962" height="804" viewBox="0 0 962 804">
+<rect x="0" y="0" width="962" height="804" fill="#FFFFFF"/>
+<title>actflow Declarative UML Activity Diagram Compiler</title>
+
+<!-- Phase swimband fills -->
+<rect x="4" y="4" width="954" height="243.7" fill="#F8FAFC"/>
+<rect x="4" y="249.7" width="954" height="242" fill="#F0FDFA"/>
+<rect x="4" y="493.7" width="954" height="273" fill="#F8FAFC"/>
+<!-- Phase left accent bars -->
+<rect x="4" y="4" width="4" height="243.7" fill="#475569"/>
+<rect x="4" y="249.7" width="4" height="242" fill="#0D9488"/>
+<rect x="4" y="493.7" width="4" height="273" fill="#1E293B"/>
+<!-- Phase dividers -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="248.7" x2="958" y2="248.7"/>
+<line x1="4" y1="492.7" x2="958" y2="492.7"/>
+<line x1="4" y1="767.7" x2="958" y2="767.7"/>
+</g>
+
+<!-- Control flow edges -->
+<path d="M493 36 V67.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 121.7 V133.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 187.7 V199.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 229.7 V349.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M189 360.7 V392.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M189 446.7 V462.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 360.7 V392.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 446.7 V462.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M797 360.7 V392.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M797 446.7 V462.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 473.7 V505.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M479 589.7 H349 Q341 589.7 341 597.7 V623.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M341 677.7 V695.7 Q341 703.7 349 703.7 H476" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M507 589.7 H637 Q645 589.7 645 597.7 V623.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M645 677.7 V695.7 Q645 703.7 637 703.7 H510" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 559.7 V571.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M493 712.7 V724.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="493,73.7 489.5,66.7 496.5,66.7" fill="#334155"/>
+<polygon points="493,139.7 489.5,132.7 496.5,132.7" fill="#334155"/>
+<polygon points="493,205.7 489.5,198.7 496.5,198.7" fill="#334155"/>
+<polygon points="493,355.7 489.5,348.7 496.5,348.7" fill="#334155"/>
+<polygon points="189,398.7 185.5,391.7 192.5,391.7" fill="#334155"/>
+<polygon points="189,468.7 185.5,461.7 192.5,461.7" fill="#334155"/>
+<polygon points="493,398.7 489.5,391.7 496.5,391.7" fill="#334155"/>
+<polygon points="493,468.7 489.5,461.7 496.5,461.7" fill="#334155"/>
+<polygon points="797,398.7 793.5,391.7 800.5,391.7" fill="#334155"/>
+<polygon points="797,468.7 793.5,461.7 800.5,461.7" fill="#334155"/>
+<polygon points="493,511.7 489.5,504.7 496.5,504.7" fill="#334155"/>
+<polygon points="341,629.7 337.5,622.7 344.5,622.7" fill="#334155"/>
+<polygon points="482,703.7 475,700.2 475,707.2" fill="#334155"/>
+<polygon points="645,629.7 641.5,622.7 648.5,622.7" fill="#334155"/>
+<polygon points="504,703.7 511,700.2 511,707.2" fill="#334155"/>
+<polygon points="493,577.7 489.5,570.7 496.5,570.7" fill="#334155"/>
+<polygon points="493,730.7 489.5,723.7 496.5,723.7" fill="#334155"/>
+
+<!-- Side rails -->
+<path d="M479 217.7 H32 Q24 217.7 24 209.7 V65.7 Q24 57.7 32 57.7 H486.5" stroke="#D97706" stroke-width="1.8" fill="none"/>
+<polygon points="493,57.7 485.5,53.9 485.5,61.5" fill="#D97706"/>
+
+<!-- UML nodes -->
+<circle cx="493" cy="29" r="7" fill="#0F172A"/>
+<rect x="356" y="73.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="356" y="139.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<polygon points="493,205.7 507,217.7 493,229.7 479,217.7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="52" y="398.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="356" y="398.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="660" y="398.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<rect x="161" y="355.7" width="664" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="161" y="468.7" width="664" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="356" y="511.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="204" y="629.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="508" y="629.7" width="274" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<polygon points="493,577.7 507,589.7 493,601.7 479,589.7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<circle cx="493" cy="739.7" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="493" cy="739.7" r="5" fill="#0F172A"/>
+
+<!-- Merge nodes -->
+<polygon points="493,694.7 504,703.7 493,712.7 482,703.7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+
+<!-- Step labels -->
+<text x="493" y="93.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Load YAML spec and normalize defaults</text>
+<text x="493" y="109.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Auto-detect language and default guards</text>
+<text x="493" y="159.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Validate schema and UML rules</text>
+<text x="493" y="175.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">Verify start/end, IDs, and verbs</text>
+<text x="189" y="426.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Measure text and size step boxes</text>
+<text x="493" y="426.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Assign rail slots and note anchors</text>
+<text x="797" y="426.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Build phase frames and legend</text>
+<text x="493" y="531.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Emit Visio-safe pure-attribute SVG</text>
+<text x="493" y="547.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">White rect first, zero style/marker/foreignObject</text>
+<text x="341" y="649.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Rasterize via cross-platform backend</text>
+<text x="341" y="665.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#64748B">PyMuPDF / resvg / rsvg-convert / browser</text>
+<text x="645" y="657.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Deliver vector SVG directly</text>
+
+<!-- Guard and branch labels -->
+<text x="515" y="221.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#0F172A">Static check passed?</text>
+<text x="473" y="211.7" text-anchor="end" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[No]</text>
+<text x="500" y="242.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Yes]</text>
+<text x="503" y="348.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="bold" fill="#0D9488">Compute deterministic geometry</text>
+<rect x="163.81" y="367.7" width="50.38" height="16" rx="3" fill="#F0FDFA"/>
+<text x="189" y="379.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Metrics</text>
+<rect x="468.29" y="367.7" width="49.43" height="16" rx="3" fill="#F0FDFA"/>
+<text x="493" y="379.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Routing</text>
+<rect x="772.29" y="367.7" width="49.43" height="16" rx="3" fill="#F0FDFA"/>
+<text x="797" y="379.2" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Framing</text>
+<text x="493" y="613.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#0F172A">Export 2x PNG preview?</text>
+<text x="410" y="583.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[Yes]</text>
+<text x="576" y="583.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#0F172A">[No]</text>
+<text x="253.5" y="230.7" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#D97706">Fix YAML and recheck</text>
+
+<!-- Phase headers -->
+<text x="42" y="26" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#475569">Stage 1: Parse &amp; Validate</text>
+<text x="42" y="41" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Strict YAML &amp; UML checks</text>
+<text x="42" y="271.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#0D9488">Stage 2: Zero-Overlap Layout</text>
+<text x="42" y="286.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Uniform boxes and rail slotting</text>
+<text x="42" y="515.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="bold" fill="#1E293B">Stage 3: Pure Vector Emit</text>
+<text x="42" y="530.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#64748B">Visio-safe SVG and high-DPI PNG</text>
+
+<!-- Callout notes -->
+<path d="M638 535.7 Q664 517.7 690 529.7" stroke="#1E293B" stroke-width="1" fill="none"/>
+<circle cx="638" cy="535.7" r="3.2" fill="#1E293B"/>
+<text x="696" y="532.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Supports font_family: inherit</text>
+<text x="696" y="545.7" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">for web docs and Visio export</text>
+
+<!-- Legend -->
+<circle cx="239.04" cy="786.7" r="5" fill="#0F172A"/>
+<circle cx="256.04" cy="786.7" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="256.04" cy="786.7" r="3.5" fill="#0F172A"/>
+<text x="270.04" y="790.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Start / End</text>
+<rect x="347.99" y="779.7" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="377.99" y="790.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Activity</text>
+<polygon points="447.84,779.7 456.84,786.7 447.84,793.7 438.84,786.7" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="462.84" y="790.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Decision / Merge</text>
+<rect x="565.11" y="784.45" width="24" height="4.5" rx="2" fill="#0F172A"/>
+<line x1="571.11" y1="788.95" x2="571.11" y2="793.7" stroke="#0F172A" stroke-width="1.1"/>
+<line x1="583.11" y1="788.95" x2="583.11" y2="793.7" stroke="#0F172A" stroke-width="1.1"/>
+<text x="595.11" y="790.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Fork / Join</text>
+<line x1="670.97" y1="786.7" x2="692.47" y2="786.7" stroke="#D97706" stroke-width="1.8"/>
+<polygon points="698.97,786.7 691.47,782.9 691.47,790.5" fill="#D97706"/>
+<text x="704.97" y="790.2" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#334155">Loop</text>
+</svg>

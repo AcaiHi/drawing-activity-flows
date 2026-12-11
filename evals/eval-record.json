@@ -1,0 +1,107 @@
+[
+  {
+    "id": "EV-01",
+    "hypothesis_id": "H1",
+    "change_type": "fix",
+    "eval_method": "regression",
+    "target": "src/internal/model/{schema,check}.go, src/internal/layout/layout.go, src/internal/theme/theme.go, src/internal/render/svg.go, src/cmd/actflow/main.go",
+    "scenario": "Compile an English UML activity diagram with `legend: true` and omitted decision guards, plus mixed-language diagram with explicit `--lang en` CLI override.",
+    "edge_case": true,
+    "assertions": [
+      "English YAML with `lang: auto` emits English legend labels (`Start / End`, `Activity`, `Decision / Merge`, `Fork / Join`, `Loop`, `Cross-Phase Link`) and `[Yes]`/`[No]` default guards",
+      "Generated English SVG contains zero hardcoded Chinese tokens (including XML comments) and passes `assertSVGPurity`",
+      "Explicit `--lang en` overrides CJK auto-detection; invalid `--lang` fails `check` with non-zero exit code"
+    ],
+    "baseline_result": {
+      "status": "fail",
+      "steps": 1,
+      "notes": "Red test `TestEnglishDiagramAutoLegendAndGuards` failed with 16 assertion errors: 8 hardcoded Chinese legend/guard strings present and 8 English labels missing."
+    },
+    "candidate_result": {
+      "status": "pass",
+      "steps": 1,
+      "notes": "`TestEnglishDiagramAutoLegendAndGuards`, `TestLanguageDetectionAndExplicitOverride`, and `TestCLILangOverride` all passed under `go test -race`; compiled `docs/diagrams/architecture-en.png` verified visually with English legend."
+    },
+    "verdict": "ship",
+    "rationale": "Eliminates the bilingual legend/guard defect observed in real-world open-source README generation while preserving 100% Chinese backward compatibility."
+  },
+  {
+    "id": "EV-02",
+    "hypothesis_id": "H2",
+    "change_type": "fix",
+    "eval_method": "regression",
+    "target": "src/internal/model/check.go, src/internal/layout/layout.go, src/internal/layout/layout_test.go",
+    "scenario": "Validate 12 real-world Chinese verb-led step labels under `--strict-uml` alongside 3 noun-phrase negatives, and lay out a `choice` node with left/right `note` callouts.",
+    "edge_case": true,
+    "assertions": [
+      "All 12 real-world Chinese verb steps (`接收`, `列出`, `抽取`, `過濾`, `移除`, `擷取`, `加入`, `往`, `看`, `把`, `猜`, `讓`) pass `--strict-uml` with 0 warnings",
+      "Pure noun phrases (`資料處理模組`, `演算法狀態`, `最終結果清單`) still trigger `strict-uml` warnings",
+      "`choice` notes anchor outside outermost horizontal branch arms and `recordBoxes()` enforces zero overlap with `[是]`/`[否]` guard text"
+    ],
+    "baseline_result": {
+      "status": "fail",
+      "steps": 2,
+      "notes": "Red tests failed: all 12 valid Chinese verb steps triggered false-positive warnings, and both `side_left` and `side_right` choice notes intersected guard text bounding boxes (`DotX` inside guard arm)."
+    },
+    "candidate_result": {
+      "status": "pass",
+      "steps": 1,
+      "notes": "`TestStrictUMLChineseVerbsRegression` and `TestChoiceWithNoteNeverOverlapsGuardLabel` passed; all existing examples pass enhanced `assertNoBoxOverlap` including guard text boxes."
+    },
+    "verdict": "ship",
+    "rationale": "Restores trust in `--strict-uml` for Chinese workflows and permanently prevents choice-note guard collisions via automated bbox assertions."
+  },
+  {
+    "id": "EV-03",
+    "hypothesis_id": "H3-feat",
+    "change_type": "propose",
+    "eval_method": "ab_comparison",
+    "target": "src/internal/{model,layout,render}/, src/cmd/actflow/main.go",
+    "scenario": "Render a compact white-background dashed-frame diagram and a web-embeddable SVG inheriting host typography without external post-processing regex scripts; verify cross-platform PNG backend candidates and `-ldflags` version injection.",
+    "edge_case": true,
+    "assertions": [
+      "`compact: true` produces uniform 34px single-line step boxes",
+      "`phase_style: dashed` emits white background with `stroke-dasharray=\"7,4\"` rounded phase frames",
+      "`font_family: inherit` omits all `font-family` attributes on `<text>` elements while keeping Visio SVG purity",
+      "`BrowserCandidatesForOS` provides non-empty headless browser lists for windows, darwin, and linux; `-ldflags -X main.version=...` injects release version"
+    ],
+    "baseline_result": {
+      "status": "fail",
+      "steps": 3,
+      "notes": "Baseline required manual SVG post-processing (regex stripping `font-family` and replacing swimbands with dashed rects) and ignored `-ldflags -X main.version` due to `const version`."
+    },
+    "candidate_result": {
+      "status": "pass",
+      "steps": 1,
+      "notes": "`TestCompactDashedAndInheritFont`, `TestCrossPlatformBrowserCandidates`, `TestCLILayoutOptionsAndVersion`, and `go build -ldflags` check all passed cleanly in 1 CLI invocation."
+    },
+    "verdict": "ship",
+    "rationale": "Replaces fragile downstream regex rewriters and manual SVG edits with native declarative options."
+  },
+  {
+    "id": "EV-04",
+    "hypothesis_id": "H3-prune",
+    "change_type": "prune",
+    "eval_method": "ablation",
+    "target": "SKILL.md, reference/dsl-spec.md, examples/, src/internal/{measure,theme,template}/*_test.go",
+    "scenario": "Remove thesis-specific visual preset section from `SKILL.md` (which contradicted engine capabilities) and replace private thesis example with generic `dual-pipeline.yaml`; verify zero-regression test coverage across all 7 Go packages and clean bilingual diagram compilation.",
+    "edge_case": false,
+    "assertions": [
+      "Sanitization scan returns 0 hits for private paths, thesis identifiers, or AI co-author trailers",
+      "All 7 Go packages pass `go test -race -cover ./...` (coverage: layout 90.1%, measure 90.0%, template 100%, theme 86.9%, model 66.2%, render 61.9%, cli 52.6%)",
+      "Dogfooding `actflow` on `docs/diagrams/architecture-{zh,en}.yaml` passes `--strict-uml` with 0 errors and 0 warnings and visually clean 2x PNGs"
+    ],
+    "baseline_result": {
+      "status": "fail",
+      "steps": 0,
+      "notes": "`SKILL.md` previously prescribed unimplemented project-specific styling, an example file contained domain-specific private terms, and 3 Go packages had 0.0% test coverage."
+    },
+    "candidate_result": {
+      "status": "pass",
+      "steps": 1,
+      "notes": "All 7 packages tested and passing under `-race`; micro-benchmarks verified (93.1 us minimal / 366.5 us complex); bilingual README diagrams compiled cleanly and inspected visually."
+    },
+    "verdict": "ship",
+    "rationale": "Eliminates spec-vs-engine drift, achieves full sanitization, and establishes reproducible test and benchmark baselines."
+  }
+]
