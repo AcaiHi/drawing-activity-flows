@@ -38,25 +38,35 @@ func ToSVG(sc *layout.Scene) string {
 		fmt.Fprintf(&b, "<title>%s</title>\n", esc(sc.Title))
 	}
 
-	// 1. Phase swimbands (background fill, left 4px accent bar, divider lines).
+	// 1. Phase swimbands or dashed group frames.
 	if len(sc.Phases) > 0 {
-		b.WriteString("\n<!-- Phase swimband fills -->\n")
-		for _, ph := range sc.Phases {
-			fmt.Fprintf(&b, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>`+"\n",
-				f(ph.X), f(ph.Y), f(ph.W), f(ph.H), ph.Fill)
+		if sc.PhaseStyle == "dashed" {
+			b.WriteString("\n<!-- Phase dashed group frames -->\n")
+			for _, ph := range sc.Phases {
+				insetY := ph.Y + 4.0
+				insetH := math.Max(20.0, ph.H-8.0)
+				fmt.Fprintf(&b, `<rect x="%s" y="%s" width="%s" height="%s" rx="6" fill="none" stroke="#8A969E" stroke-width="1.2" stroke-dasharray="7,4"/>`+"\n",
+					f(ph.X+2.0), f(insetY), f(ph.W-4.0), f(insetH))
+			}
+		} else {
+			b.WriteString("\n<!-- Phase swimband fills -->\n")
+			for _, ph := range sc.Phases {
+				fmt.Fprintf(&b, `<rect x="%s" y="%s" width="%s" height="%s" fill="%s"/>`+"\n",
+					f(ph.X), f(ph.Y), f(ph.W), f(ph.H), ph.Fill)
+			}
+			b.WriteString("<!-- Phase left accent bars -->\n")
+			for _, ph := range sc.Phases {
+				fmt.Fprintf(&b, `<rect x="%s" y="%s" width="4" height="%s" fill="%s"/>`+"\n",
+					f(ph.X), f(ph.Y), f(ph.H), ph.Color)
+			}
+			b.WriteString("<!-- Phase dividers -->\n")
+			fmt.Fprintf(&b, `<g stroke="%s" stroke-width="1">`+"\n", th.DividerStroke)
+			for _, ph := range sc.Phases {
+				fmt.Fprintf(&b, `<line x1="%s" y1="%s" x2="%s" y2="%s"/>`+"\n",
+					f(ph.X), f(ph.DividerY), f(ph.X+ph.W), f(ph.DividerY))
+			}
+			b.WriteString("</g>\n")
 		}
-		b.WriteString("<!-- Phase left accent bars -->\n")
-		for _, ph := range sc.Phases {
-			fmt.Fprintf(&b, `<rect x="%s" y="%s" width="4" height="%s" fill="%s"/>`+"\n",
-				f(ph.X), f(ph.Y), f(ph.H), ph.Color)
-		}
-		b.WriteString("<!-- Phase dividers -->\n")
-		fmt.Fprintf(&b, `<g stroke="%s" stroke-width="1">`+"\n", th.DividerStroke)
-		for _, ph := range sc.Phases {
-			fmt.Fprintf(&b, `<line x1="%s" y1="%s" x2="%s" y2="%s"/>`+"\n",
-				f(ph.X), f(ph.DividerY), f(ph.X+ph.W), f(ph.DividerY))
-		}
-		b.WriteString("</g>\n")
 	}
 
 	// 2. Main spine & branch control-flow lines + explicit polygon arrowheads.
@@ -130,6 +140,8 @@ func ToSVG(sc *layout.Scene) string {
 		}
 	}
 
+	ffAttr := fontAttr(th.FontFamily)
+
 	// 6. Step labels and subtitles (each line as its own <text> element).
 	b.WriteString("\n<!-- Step labels -->\n")
 	for _, pn := range sc.Nodes {
@@ -143,19 +155,19 @@ func ToSVG(sc *layout.Scene) string {
 			totalH := float64(len(pn.LabelLines)) * lineH
 			startY := pn.Y + (pn.H-totalH)/2.0 + 10.5
 			for i, line := range pn.LabelLines {
-				fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="middle" font-family="%s" font-size="11" font-weight="bold" fill="%s">%s</text>`+"\n",
-					f(pn.CX), f(startY+float64(i)*lineH), escAttr(th.FontFamily), th.TextMain, esc(line))
+				fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="middle"%s font-size="11" font-weight="bold" fill="%s">%s</text>`+"\n",
+					f(pn.CX), f(startY+float64(i)*lineH), ffAttr, th.TextMain, esc(line))
 			}
 		} else {
 			labelStartY := pn.Y + 20.0
 			for i, line := range pn.LabelLines {
-				fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="middle" font-family="%s" font-size="11" font-weight="bold" fill="%s">%s</text>`+"\n",
-					f(pn.CX), f(labelStartY+float64(i)*14.0), escAttr(th.FontFamily), th.TextMain, esc(line))
+				fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="middle"%s font-size="11" font-weight="bold" fill="%s">%s</text>`+"\n",
+					f(pn.CX), f(labelStartY+float64(i)*14.0), ffAttr, th.TextMain, esc(line))
 			}
 			subStartY := labelStartY + float64(len(pn.LabelLines))*15.0 + 1.0
 			for i, line := range pn.SubLines {
-				fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="middle" font-family="%s" font-size="9" fill="%s">%s</text>`+"\n",
-					f(pn.CX), f(subStartY+float64(i)*12.0), escAttr(th.FontFamily), th.TextSub, esc(line))
+				fmt.Fprintf(&b, `<text x="%s" y="%s" text-anchor="middle"%s font-size="9" fill="%s">%s</text>`+"\n",
+					f(pn.CX), f(subStartY+float64(i)*12.0), ffAttr, th.TextSub, esc(line))
 			}
 		}
 	}
@@ -180,8 +192,8 @@ func ToSVG(sc *layout.Scene) string {
 			if t.Anchor != "" && t.Anchor != "start" {
 				anchorAttr = fmt.Sprintf(` text-anchor="%s"`, t.Anchor)
 			}
-			fmt.Fprintf(&b, `<text x="%s" y="%s"%s font-family="%s" font-size="%s"%s fill="%s">%s</text>`+"\n",
-				f(t.X), f(t.Y), anchorAttr, escAttr(th.FontFamily), f(t.FontSize), weightAttr, t.Fill, esc(t.Text))
+			fmt.Fprintf(&b, `<text x="%s" y="%s"%s%s font-size="%s"%s fill="%s">%s</text>`+"\n",
+				f(t.X), f(t.Y), anchorAttr, ffAttr, f(t.FontSize), weightAttr, t.Fill, esc(t.Text))
 		}
 	}
 
@@ -194,19 +206,19 @@ func ToSVG(sc *layout.Scene) string {
 		if r.LabelAnchor != "" && r.LabelAnchor != "start" {
 			anchorAttr = fmt.Sprintf(` text-anchor="%s"`, r.LabelAnchor)
 		}
-		fmt.Fprintf(&b, `<text x="%s" y="%s"%s font-family="%s" font-size="9.5" fill="%s">%s</text>`+"\n",
-			f(r.LabelX), f(r.LabelY), anchorAttr, escAttr(th.FontFamily), r.Stroke, esc(r.Label))
+		fmt.Fprintf(&b, `<text x="%s" y="%s"%s%s font-size="9.5" fill="%s">%s</text>`+"\n",
+			f(r.LabelX), f(r.LabelY), anchorAttr, ffAttr, r.Stroke, esc(r.Label))
 	}
 
 	// 9. Phase titles & subtitles.
 	if len(sc.Phases) > 0 {
 		b.WriteString("\n<!-- Phase headers -->\n")
 		for _, ph := range sc.Phases {
-			fmt.Fprintf(&b, `<text x="%s" y="%s" font-family="%s" font-size="12" font-weight="bold" fill="%s">%s</text>`+"\n",
-				f(ph.TitleX), f(ph.TitleY), escAttr(th.FontFamily), ph.Color, esc(ph.Title))
+			fmt.Fprintf(&b, `<text x="%s" y="%s"%s font-size="12" font-weight="bold" fill="%s">%s</text>`+"\n",
+				f(ph.TitleX), f(ph.TitleY), ffAttr, ph.Color, esc(ph.Title))
 			if strings.TrimSpace(ph.Subtitle) != "" {
-				fmt.Fprintf(&b, `<text x="%s" y="%s" font-family="%s" font-size="10" fill="%s">%s</text>`+"\n",
-					f(ph.TitleX), f(ph.SubY), escAttr(th.FontFamily), th.TextSub, esc(ph.Subtitle))
+				fmt.Fprintf(&b, `<text x="%s" y="%s"%s font-size="10" fill="%s">%s</text>`+"\n",
+					f(ph.TitleX), f(ph.SubY), ffAttr, th.TextSub, esc(ph.Subtitle))
 			}
 		}
 	}
@@ -228,8 +240,8 @@ func ToSVG(sc *layout.Scene) string {
 				anchorAttr = fmt.Sprintf(` text-anchor="%s"`, nt.Anchor)
 			}
 			for li, line := range nt.Lines {
-				fmt.Fprintf(&b, `<text x="%s" y="%s"%s font-family="%s" font-size="9.5" fill="%s">%s</text>`+"\n",
-					f(nt.TextX), f(nt.FirstLineY+float64(li)*nt.LineHeight), anchorAttr, escAttr(th.FontFamily), th.TextNote, esc(line))
+				fmt.Fprintf(&b, `<text x="%s" y="%s"%s%s font-size="9.5" fill="%s">%s</text>`+"\n",
+					f(nt.TextX), f(nt.FirstLineY+float64(li)*nt.LineHeight), anchorAttr, ffAttr, th.TextNote, esc(line))
 			}
 		}
 	}
@@ -283,8 +295,8 @@ func ToSVG(sc *layout.Scene) string {
 				fmt.Fprintf(&b, `<polygon points="%s" fill="%s"/>`+"\n", pts, entry.Color)
 				textX = x + 34
 			}
-			fmt.Fprintf(&b, `<text x="%s" y="%s" font-family="%s" font-size="9.5" fill="%s">%s</text>`+"\n",
-				f(textX), f(cy+3.5), escAttr(th.FontFamily), th.TextNote, esc(entry.Label))
+			fmt.Fprintf(&b, `<text x="%s" y="%s"%s font-size="9.5" fill="%s">%s</text>`+"\n",
+				f(textX), f(cy+3.5), ffAttr, th.TextNote, esc(entry.Label))
 		}
 	}
 
@@ -329,6 +341,13 @@ func esc(s string) string {
 		">", "&gt;",
 	)
 	return r.Replace(s)
+}
+
+func fontAttr(fontFamily string) string {
+	if strings.TrimSpace(fontFamily) == "" {
+		return ""
+	}
+	return fmt.Sprintf(` font-family="%s"`, escAttr(fontFamily))
 }
 
 func escAttr(s string) string {

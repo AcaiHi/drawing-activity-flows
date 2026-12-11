@@ -130,6 +130,16 @@ nodes:
 			wantRule: "lang",
 		},
 		{
+			name: "invalid phase_style",
+			yaml: `
+phase_style: dotted
+nodes:
+  - type: start
+  - type: end
+`,
+			wantRule: "phase_style",
+		},
+		{
 			name: "bad link target",
 			yaml: `
 nodes:

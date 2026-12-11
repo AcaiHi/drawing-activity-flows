@@ -12,15 +12,18 @@ import (
 
 // Diagram is the root YAML specification for an activity flow chart.
 type Diagram struct {
-	Title    string   `yaml:"title"`
-	Theme    string   `yaml:"theme"`
-	Lang     string   `yaml:"lang"` // auto | zh | en (default auto)
-	Legend   *bool    `yaml:"legend"`
-	BoxWidth int      `yaml:"box_width"`
-	WidthMM  float64  `yaml:"width_mm"`
-	Phases   []*Phase `yaml:"phases"`
-	Nodes    []*Node  `yaml:"nodes"`
-	Links    []*Link  `yaml:"links"`
+	Title      string   `yaml:"title"`
+	Theme      string   `yaml:"theme"`
+	Lang       string   `yaml:"lang"`        // auto | zh | en (default auto)
+	Legend     *bool    `yaml:"legend"`
+	Compact    bool     `yaml:"compact"`     // true -> 34px single-line step boxes
+	PhaseStyle string   `yaml:"phase_style"` // band | dashed (default band)
+	FontFamily string   `yaml:"font_family"` // custom CSS font stack or "inherit"
+	BoxWidth   int      `yaml:"box_width"`
+	WidthMM    float64  `yaml:"width_mm"`
+	Phases     []*Phase `yaml:"phases"`
+	Nodes      []*Node  `yaml:"nodes"`
+	Links      []*Link  `yaml:"links"`
 }
 
 // Phase defines a horizontal swimband grouping nodes.
@@ -130,6 +133,8 @@ func (d *Diagram) Normalize() {
 		d.Theme = strings.ToLower(strings.TrimSpace(d.Theme))
 	}
 	d.Lang = strings.ToLower(strings.TrimSpace(d.Lang))
+	d.PhaseStyle = strings.ToLower(strings.TrimSpace(d.PhaseStyle))
+	d.FontFamily = strings.TrimSpace(d.FontFamily)
 
 	autoSeq := 0
 	var normNodes func(nodes []*Node, phaseIdx int)
