@@ -264,3 +264,48 @@ nodes:
 		t.Fatalf("expected explicit lang en to override CJK auto-detect, got %q", dm.EffectiveLang())
 	}
 }
+
+func TestStrictUMLChineseVerbsRegression(t *testing.T) {
+	validLabels := []string{
+		"接收使用者查詢並界定範圍",
+		"列出所有活躍對話清單",
+		"抽取人類提示與工具參數",
+		"過濾思考過程與系統雜訊",
+		"移除過期暫存檔案",
+		"擷取關鍵錯誤片段",
+		"加入最優與次優候選",
+		"往上看下一階",
+		"把結果存入清單",
+		"猜下一個可能位置",
+		"讓指標前進一步",
+		"看目前剩餘配額",
+	}
+	for _, lbl := range validLabels {
+		yml := "nodes:\n  - type: start\n  - type: step\n    id: s1\n    label: " + lbl + "\n  - type: end\n"
+		d, err := model.ParseYAML([]byte(yml))
+		if err != nil {
+			t.Fatalf("ParseYAML(%q): %v", lbl, err)
+		}
+		res := model.Check(d, true)
+		if !res.OK() || len(res.Warnings) != 0 {
+			t.Errorf("valid Chinese verb step %q triggered unexpected warnings: %v", lbl, res.Warnings)
+		}
+	}
+
+	nounLabels := []string{
+		"資料處理模組",
+		"演算法狀態",
+		"最終結果清單",
+	}
+	for _, lbl := range nounLabels {
+		yml := "nodes:\n  - type: start\n  - type: step\n    id: s1\n    label: " + lbl + "\n  - type: end\n"
+		d, err := model.ParseYAML([]byte(yml))
+		if err != nil {
+			t.Fatalf("ParseYAML(%q): %v", lbl, err)
+		}
+		res := model.Check(d, true)
+		if len(res.Warnings) == 0 {
+			t.Errorf("noun-phrase step %q expected strict-uml warning, got 0", lbl)
+		}
+	}
+}
