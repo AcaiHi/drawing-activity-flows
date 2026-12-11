@@ -19,7 +19,11 @@
 |---|---|---|---|
 | `title` | string | `""` | 寫入 SVG `<title>` 的圖表標題 |
 | `theme` | string | `thesis` | 視覺主題：`thesis`、`clean` 或 `bw` |
+| `lang` | string | `auto` | 圖例與預設守衛語系：`auto`（自動依內文偵測中英文）、`zh` 或 `en` |
 | `legend` | bool | `true` | 是否在底部顯示自動精簡圖例（僅列出圖中實際出現的符號） |
+| `compact` | bool | `false` | 單行活動方塊緊湊模式（`true` 時方塊高度由 `44px` 縮減為 `34px`） |
+| `phase_style` | string | `band` | 階段分組外觀：`band`（淡色泳帶＋左側 4px 色條）或 `dashed`（純白底圓角虛線群組框 `7,4`） |
+| `font_family` | string | 主題預設 | 覆寫 SVG 字型堆疊；設為 `inherit` 時省略 `<text>` 的 `font-family` 屬性以繼承外部網頁字型 |
 | `box_width` | int | `0` | 統一的活動方塊寬度（px）；`0` 代表依全圖最長文字自動計算 |
 | `width_mm` | float | `0` | 實體寬度（公釐，供論文排版對齊）；`0` 代表使用 px 單位 |
 | `phases` | list | 無 | 階段泳帶清單，與頂層 `nodes` 擇一 |
@@ -122,8 +126,8 @@ UML 決策菱形將主軸分流為 2 至 3 條平行垂直分支，分支內可�
 | `type` | string | 必填 | 固定為 `decision` |
 | `id` | string | 必填 | 節點識別碼 |
 | `label` | string | 必填 | 條件問句 |
-| `pass_guard` | string | `"[是]"` | 沿主軸直下的守衛標籤 |
-| `branch_guard` | string | `"[否]"` | 走側邊軌道支線的守衛標籤 |
+| `pass_guard` | string | 依語系自動（`"[是]"` / `"[Yes]"`） | 沿主軸直下的守衛標籤 |
+| `branch_guard` | string | 依語系自動（`"[否]"` / `"[No]"`） | 走側邊軌道支線的守衛標籤 |
 | `goto` | string | 必填 | 支線目標節點 `id` |
 | `rail` | string | 自動 | `left` 或 `right`；往回折返預設 `left`，往前跳轉預設 `right` |
 | `rail_label` | string | `""` | 標註於軌道旁的簡短說明文字 |
@@ -219,19 +223,25 @@ links:
 ## CLI 指令與旗標
 
 ```bash
-actflow.exe init <out.yaml> [--template minimal|swimlane] [--force]
-actflow.exe check <in.yaml> [--strict-uml]
-actflow.exe render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--width-mm N]
+actflow init   <out.yaml> [--template minimal|swimlane] [--force]
+actflow check  <in.yaml>  [--strict-uml] [--lang auto|zh|en]
+actflow render <in.yaml>  [-o out.svg] [--png] [--scale 2] [--open] \
+                          [--theme thesis|clean|bw] [--lang auto|zh|en] \
+                          [--compact] [--phase-style band|dashed] \
+                          [--font-family <stack|inherit>] [--width-mm N]
+actflow --version
 ```
 
 - `init`：輸出範本檔；目標檔已存在時除非指定 `--force`，否則拒絕覆蓋。
-- `check`：檢查 YAML 結構、必要欄位、重複 `id`、無效 `goto`/`links` 目標、缺少 `start`/`end`、分支數不足與過長文字；加 `--strict-uml` 時額外檢查 `step` 動詞開頭與 `[...]` 守衛括號。
-- `render`：預設於輸入檔同目錄輸出 `<stem>.svg`；加 `--png` 時同步輸出 `<stem>.png`（預設縮放倍率 `--scale 2`）；加 `--open` 時自動開啟產出檔案。
+- `check`：檢查 YAML 結構、必要欄位、重複 `id`、無效 `goto`/`links` 目標、缺少 `start`/`end`、無效 `theme`/`lang`/`phase_style`、分支數不足與過長文字；加 `--strict-uml` 時額外檢查 `step` 動詞開頭與 `[...]` 守衛括號。
+- `render`：預設於輸入檔同目錄輸出 `<stem>.svg`；加 `--png` 時同步輸出 `<stem>.png`（預設縮放倍率 `--scale 2`，跨平台依序嘗試 PyMuPDF → `resvg` → `rsvg-convert` → 無頭瀏覽器）；加 `--open` 時自動開啟產出檔案。
 
 ## 視覺衛生與撰寫建議
 
-1. **步驟一律動詞開頭**：例如寫「建立合法列地圖」「執行區域搜尋」，避免寫成名詞短語（「合法列地圖」「區域搜尋模組」）。
+1. **步驟一律動詞開頭**：例如寫「建立可行索引」「接收查詢並過濾雜訊」，避免寫成純名詞短語（「資料處理模組」「演算法狀態」）。
 2. **維持概念層級，不塞長公式**：方塊主標控制在 6 至 14 個中文字內，副標作為單行補充；數學符號細節留在正文，圖面只呈現控制流與階段分工。
-3. **簡短雙行註記**：`note.text` 建議 1 至 2 行、每行 8 至 14 字，透過 `\n` 手動斷行，保持左右留白緊湊美觀。
+3. **簡短雙行註記**：`note.text` 建議 1 至 2 行、每行 8 至 14 字，透過 `\n` 手動斷行，保持左右留白緊湊美觀；附掛在 `choice` 時引擎會自動將錨點移至水平分支臂外側，避免壓到守衛標籤。
 4. **善用對稱分支與少軌道**：單一 `choice` 維持 2 至 3 條分支、`fork` 維持 2 至 4 條軌道；盡量將往回迴圈放在 `left` 軌、提早結束或跨階段回饋放在 `right` 軌，左右分流最易閱讀。
-5. **固定輸出純淨度**：所有由 `actflow` 產出的 SVG 皆以白底 `<rect>` 置頂並只使用屬性樣式（零 `<style>`、`<marker>`、`<foreignObject>` 與 `opacity < 1`），可直接交給 `using-visio` 轉成無邊界 `.vsd`。
+5. **前測迴圈（while-loop）表達法**：`decision` 往回折返自然表達「先做再判斷（do-while）」；若需表達「先檢查才進迴圈」，在迴圈本體之前放置一個往前跳轉至迴圈後的 `decision` 節點即可。
+6. **YAML 特殊字元加引號**：若 `label`、`sub`、`title` 或 `guard` 中包含 ` #`、`: `，或開頭為 `[`、`{`、`*` 等 YAML 保留字元，請務必使用雙引號包覆，避免內容被當成註解吃掉或觸發語法錯誤。
+7. **固定輸出純淨度**：所有由 `actflow` 產出的 SVG 皆以白底 `<rect>` 置頂並只使用屬性樣式（零 `<style>`、`<marker>`、`<foreignObject>` 與 `opacity < 1`），可直接交給 `using-visio` 轉成無邊界 `.vsd`。
