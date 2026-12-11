@@ -77,8 +77,10 @@ type PlacedNode struct {
 	IsLoop   bool
 
 	// Choice-specific.
-	HasMerge     bool
-	MergeDiamond *DiamondShape
+	HasMerge        bool
+	MergeDiamond    *DiamondShape
+	ChoiceArmLeftX  float64
+	ChoiceArmRightX float64
 
 	// Fork-specific.
 	ForkBar *Rect
@@ -803,10 +805,12 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 					CX: 0, CY: diamondCY,
 					X: -decisionHalfW, Y: curY, W: 2 * decisionHalfW, H: 2 * decisionHalfH,
 					Stroke: stroke, Fill: fill,
-					HasMerge:     hasMerge,
-					MergeDiamond: mergeDiamond,
-					IsOuterLeft:  outerLeft,
-					IsOuterRight: outerRight,
+					HasMerge:        hasMerge,
+					MergeDiamond:    mergeDiamond,
+					ChoiceArmLeftX:  colCX[0],
+					ChoiceArmRightX: colCX[k-1],
+					IsOuterLeft:     outerLeft,
+					IsOuterRight:    outerRight,
 				}
 
 			case "fork":
@@ -1197,12 +1201,12 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 		noteW := measure.MaxLineWidth(pn.Node.Note.Text, noteFontSize, false)
 		span := noteDotOffset + noteArcSpan + noteTextGap + noteW
 		if pn.Node.Note.Side == "left" {
-			reach := -(pn.X - span)
+			reach := -(pn.noteAnchorLeftX() - span)
 			if reach > maxLeftNoteReach {
 				maxLeftNoteReach = reach
 			}
 		} else {
-			reach := pn.X + pn.W + span
+			reach := pn.noteAnchorRightX() + span
 			if reach > maxRightNoteReach {
 				maxRightNoteReach = reach
 			}
@@ -1379,13 +1383,13 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 		var dotX, ctrlX, endX, textX float64
 		var anchor string
 		if note.Side == "left" {
-			dotX = pn.X - noteDotOffset
+			dotX = pn.noteAnchorLeftX() - noteDotOffset
 			ctrlX = dotX - noteArcSpan/2.0
 			endX = dotX - noteArcSpan
 			textX = endX - noteTextGap
 			anchor = "end"
 		} else {
-			dotX = pn.X + pn.W + noteDotOffset
+			dotX = pn.noteAnchorRightX() + noteDotOffset
 			ctrlX = dotX + noteArcSpan/2.0
 			endX = dotX + noteArcSpan
 			textX = endX + noteTextGap
@@ -1630,12 +1634,30 @@ func shiftSub(sp *subPlaced, dx, dy float64) {
 	}
 }
 
+func (n *PlacedNode) noteAnchorLeftX() float64 {
+	if n.Type == "choice" && n.ChoiceArmLeftX < n.X {
+		return n.ChoiceArmLeftX
+	}
+	return n.X
+}
+
+func (n *PlacedNode) noteAnchorRightX() float64 {
+	if n.Type == "choice" && n.ChoiceArmRightX > n.X+n.W {
+		return n.ChoiceArmRightX
+	}
+	return n.X + n.W
+}
+
 func shiftNode(n *PlacedNode, dx, dy float64) {
 	n.CX += dx
 	n.CY += dy
 	n.X += dx
 	n.Y += dy
 	n.EntryY += dy
+	if n.Type == "choice" {
+		n.ChoiceArmLeftX += dx
+		n.ChoiceArmRightX += dx
+	}
 	if n.MergeDiamond != nil {
 		n.MergeDiamond.CX += dx
 		n.MergeDiamond.CY += dy
@@ -2154,6 +2176,29 @@ func recordBoxes(sc *Scene) {
 		sc.Boxes = append(sc.Boxes, BBox{
 			Kind: "note", ID: nt.NodeID,
 			Rect: nt.Box,
+		})
+	}
+	for idx, txt := range sc.Texts {
+		if txt.Kind != "guard" {
+			continue
+		}
+		w := measure.TextWidth(txt.Text, txt.FontSize, txt.Bold)
+		x := txt.X
+		switch txt.Anchor {
+		case "middle":
+			x -= w / 2.0
+		case "end":
+			x -= w
+		}
+		sc.Boxes = append(sc.Boxes, BBox{
+			Kind: "guard_text",
+			ID:   fmt.Sprintf("%s#%d", txt.OwnerID, idx),
+			Rect: Rect{
+				X: x,
+				Y: txt.Y - txt.FontSize,
+				W: w,
+				H: txt.FontSize + 2.0,
+			},
 		})
 	}
 }

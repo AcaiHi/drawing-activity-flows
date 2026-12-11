@@ -386,3 +386,77 @@ links:
 		assertCanvasContainsAll(t, sc)
 	})
 }
+
+func TestChoiceWithNoteNeverOverlapsGuardLabel(t *testing.T) {
+	for _, side := range []string{"left", "right"} {
+		t.Run("side_"+side, func(t *testing.T) {
+			yml := `
+title: Choice Note 防碰撞測試
+theme: clean
+nodes:
+  - type: start
+    id: start
+  - type: choice
+    id: gate
+    label: 快取命中？
+    note:
+      side: ` + side + `
+      text: "不可壓到左右守衛標籤\n應避開分支水平臂"
+    branches:
+      - guard: "[是：命中快取]"
+        nodes:
+          - type: step
+            id: hit
+            label: 讀取快取資料
+      - guard: "[否：重新計算]"
+        nodes:
+          - type: step
+            id: miss
+            label: 計算最新結果
+  - type: end
+    id: end
+`
+			d, err := model.ParseYAML([]byte(yml))
+			if err != nil {
+				t.Fatalf("ParseYAML: %v", err)
+			}
+			th, _ := theme.Get(d.Theme)
+			sc, err := layout.Build(d, th)
+			if err != nil {
+				t.Fatalf("Build: %v", err)
+			}
+			assertUniformSteps(t, sc)
+			assertNoBoxOverlap(t, sc)
+			assertCanvasContainsAll(t, sc)
+
+			if len(sc.Notes) != 1 {
+				t.Fatalf("expected 1 note, got %d", len(sc.Notes))
+			}
+			nt := sc.Notes[0]
+			// Explicitly verify note box and dot do not intersect any guard text item.
+			for _, txt := range sc.Texts {
+				if txt.Kind != "guard" {
+					continue
+				}
+				// Approximate guard text box for verification
+				gw := float64(len([]rune(txt.Text))) * txt.FontSize
+				gx := txt.X
+				if txt.Anchor == "middle" {
+					gx -= gw / 2.0
+				} else if txt.Anchor == "end" {
+					gx -= gw
+				}
+				gRect := layout.Rect{X: gx, Y: txt.Y - txt.FontSize, W: gw, H: txt.FontSize + 3.0}
+				if nt.Box.Intersects(gRect, 0) {
+					t.Errorf("note box %+v overlaps guard %q box %+v", nt.Box, txt.Text, gRect)
+				}
+				if side == "right" && nt.DotX <= gRect.Right() {
+					t.Errorf("right note DotX=%.1f sits inside or left of right guard %q (right=%.1f)", nt.DotX, txt.Text, gRect.Right())
+				}
+				if side == "left" && nt.DotX >= gRect.X {
+					t.Errorf("left note DotX=%.1f sits inside or right of left guard %q (x=%.1f)", nt.DotX, txt.Text, gRect.X)
+				}
+			}
+		})
+	}
+}
