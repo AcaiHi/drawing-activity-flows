@@ -1,0 +1,90 @@
+title: actflow Declarative UML Activity Diagram Compiler
+theme: clean
+lang: en
+legend: true
+phases:
+  - id: phase_author
+    title: "Stage 1: Parse & Validate"
+    subtitle: Strict YAML & UML checks
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: load_yaml
+        label: Load YAML spec and normalize defaults
+        sub: Auto-detect language and default guards
+      - type: step
+        id: check_uml
+        label: Validate schema and UML rules
+        sub: Verify start/end, IDs, and verbs
+      - type: decision
+        id: check_ok
+        label: Static check passed?
+        pass_guard: "[Yes]"
+        branch_guard: "[No]"
+        goto: load_yaml
+        rail: left
+        rail_label: Fix YAML and recheck
+        rail_color: amber
+
+  - id: phase_layout
+    title: "Stage 2: Zero-Overlap Layout"
+    subtitle: Uniform boxes and rail slotting
+    color: teal
+    nodes:
+      - type: fork
+        id: layout_passes
+        label: Compute deterministic geometry
+        branches:
+          - label: Metrics
+            nodes:
+              - type: step
+                id: calc_boxes
+                label: Measure text and size step boxes
+                color: teal
+          - label: Routing
+            nodes:
+              - type: step
+                id: route_rails
+                label: Assign rail slots and note anchors
+                color: blue
+          - label: Framing
+            nodes:
+              - type: step
+                id: build_bands
+                label: Build phase frames and legend
+                color: amber
+
+  - id: phase_emit
+    title: "Stage 3: Pure Vector Emit"
+    subtitle: Visio-safe SVG and high-DPI PNG
+    color: charcoal
+    nodes:
+      - type: step
+        id: emit_svg
+        label: Emit Visio-safe pure-attribute SVG
+        sub: White rect first, zero style/marker/foreignObject
+        note:
+          side: right
+          text: "Supports font_family: inherit\nfor web docs and Visio export"
+      - type: choice
+        id: want_png
+        label: Export 2x PNG preview?
+        merge: true
+        branches:
+          - guard: "[Yes]"
+            nodes:
+              - type: step
+                id: render_png
+                label: Rasterize via cross-platform backend
+                sub: PyMuPDF / resvg / rsvg-convert / browser
+                color: blue
+          - guard: "[No]"
+            nodes:
+              - type: step
+                id: keep_svg
+                label: Deliver vector SVG directly
+                color: teal
+      - type: end
+        id: end

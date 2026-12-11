@@ -1,0 +1,90 @@
+title: actflow 宣告式 UML 活動圖編譯管線
+theme: clean
+lang: zh
+legend: true
+phases:
+  - id: phase_author
+    title: 階段一：規格載入與靜態檢核
+    subtitle: 解析 YAML 並驗證 UML 控制流
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: load_yaml
+        label: 接收 YAML 流程定義並規範預設值
+        sub: 自動偵測中英文語系與守衛條件
+      - type: step
+        id: check_uml
+        label: 執行結構參照與嚴格 UML 檢核
+        sub: 檢查起終點、ID 唯一性與動作命名
+      - type: decision
+        id: check_ok
+        label: 靜態驗證全數通過？
+        pass_guard: "[是]"
+        branch_guard: "[否]"
+        goto: load_yaml
+        rail: left
+        rail_label: 修正語法後重檢
+        rail_color: amber
+
+  - id: phase_layout
+    title: 階段二：零重疊幾何排版引擎
+    subtitle: 統一節點尺寸與自動通道分流
+    color: teal
+    nodes:
+      - type: fork
+        id: layout_passes
+        label: 平行計算核心排版幾何
+        branches:
+          - label: 節點與字寬
+            nodes:
+              - type: step
+                id: calc_boxes
+                label: 計算中英文字寬與統一活動方塊尺寸
+                color: teal
+          - label: 軌道與註記
+            nodes:
+              - type: step
+                id: route_rails
+                label: 分配左右折返槽位與外側備註錨點
+                color: blue
+          - label: 泳帶與圖例
+            nodes:
+              - type: step
+                id: build_bands
+                label: 建立階段泳帶、虛線框與圖例
+                color: amber
+
+  - id: phase_emit
+    title: 階段三：純淨向量輸出與預覽
+    subtitle: Visio 安全 SVG 與跨平台高解析 PNG
+    color: charcoal
+    nodes:
+      - type: step
+        id: emit_svg
+        label: 輸出純呈現屬性 Visio 安全 SVG
+        sub: 白底置頂、無 style/marker/foreignObject
+        note:
+          side: right
+          text: "支援 font_family: inherit\n可直接嵌入網頁或轉 VSD"
+      - type: choice
+        id: want_png
+        label: 需要高解析 PNG 預覽？
+        merge: true
+        branches:
+          - guard: "[是]"
+            nodes:
+              - type: step
+                id: render_png
+                label: 依序呼叫跨平台渲染器輸出 PNG
+                sub: PyMuPDF / resvg / rsvg-convert / 瀏覽器
+                color: blue
+          - guard: "[否]"
+            nodes:
+              - type: step
+                id: keep_svg
+                label: 保留純向量 SVG 直接交付
+                color: teal
+      - type: end
+        id: end
