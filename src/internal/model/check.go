@@ -70,6 +70,9 @@ func Check(d *Diagram, strictUML bool) CheckResult {
 	if _, ok := theme.Get(d.Theme); !ok {
 		res.addErr("theme", "unknown theme %q (valid: %s)", d.Theme, strings.Join(theme.ValidNames(), ", "))
 	}
+	if d.Lang != "" && d.Lang != "auto" && d.Lang != "zh" && d.Lang != "en" {
+		res.addErr("lang", "unknown lang %q (valid: auto, zh, en)", d.Lang)
+	}
 	if d.BoxWidth < 0 {
 		res.addErr("box_width", "box_width must be >= 0 (got %d)", d.BoxWidth)
 	}

@@ -137,3 +137,73 @@ links:
 		})
 	}
 }
+
+func TestEnglishDiagramAutoLegendAndGuards(t *testing.T) {
+	yml := `
+title: English Workflow Pipeline
+theme: clean
+legend: true
+phases:
+  - id: p1
+    title: "Stage 1: Ingest"
+    nodes:
+      - type: start
+        id: s
+      - type: step
+        id: load
+        label: Load input records
+      - type: fork
+        id: par
+        label: Parallel processing
+        branches:
+          - label: Branch A
+            nodes:
+              - type: step
+                id: a
+                label: Validate schema
+          - label: Branch B
+            nodes:
+              - type: step
+                id: b
+                label: Extract metrics
+      - type: decision
+        id: ok
+        label: All checks passed?
+        goto: load
+        rail: left
+      - type: end
+        id: e
+links:
+  - from: b
+    to: load
+    rail: right
+    style: dashed
+    label: Feedback
+`
+	d, err := model.ParseYAML([]byte(yml))
+	if err != nil {
+		t.Fatalf("ParseYAML: %v", err)
+	}
+	res := model.Check(d, true)
+	if !res.OK() || len(res.Warnings) != 0 {
+		t.Fatalf("expected 0 errors/warnings for valid English YAML, got err=%v warn=%v", res.Errors, res.Warnings)
+	}
+	th, _ := theme.Get(d.Theme)
+	sc, err := layout.Build(d, th)
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	svg := render.ToSVG(sc)
+	assertSVGPurity(t, svg)
+
+	for _, zhToken := range []string{"初始／終止", "活動節點", "決策／匯合", "平行分叉／匯合", "主迴圈折返", "跨階段連線", "[是]", "[否]"} {
+		if strings.Contains(svg, zhToken) {
+			t.Errorf("English diagram must not contain hardcoded Chinese token %q", zhToken)
+		}
+	}
+	for _, enToken := range []string{"Start / End", "Activity", "Decision / Merge", "Fork / Join", "Loop", "Cross-Phase Link", "[Yes]", "[No]"} {
+		if !strings.Contains(svg, enToken) {
+			t.Errorf("English diagram missing expected English token %q", enToken)
+		}
+	}
+}
