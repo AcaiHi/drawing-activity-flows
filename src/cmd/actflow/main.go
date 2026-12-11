@@ -14,7 +14,7 @@ import (
 	"actflow/internal/theme"
 )
 
-const version = "1.0.0"
+var version = "dev"
 
 func main() {
 	os.Exit(run(os.Args[1:]))
@@ -49,15 +49,15 @@ func printUsage() {
 	fmt.Fprint(os.Stderr, `actflow - UML activity flow SVG generator (pure Visio-safe SVG)
 
 Usage:
-  actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--lang auto|zh|en] [--width-mm N]
+  actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--lang auto|zh|en] [--compact] [--phase-style band|dashed] [--font-family <stack|inherit>] [--width-mm N]
   actflow check  <in.yaml> [--strict-uml] [--lang auto|zh|en]
   actflow init   <out.yaml> [--template minimal|swimlane] [--force]
 `)
 }
 
 func cmdRender(args []string) int {
-	var inPath, outPath, themeOverride, langOverride string
-	var emitPNG, openAfter bool
+	var inPath, outPath, themeOverride, langOverride, phaseStyleOverride, fontFamilyOverride string
+	var emitPNG, openAfter, compactOverride bool
 	scale := 2.0
 	widthMM := -1.0
 
@@ -65,7 +65,7 @@ func cmdRender(args []string) int {
 		a := args[i]
 		switch {
 		case a == "-h" || a == "--help":
-			fmt.Fprintln(os.Stderr, "Usage: actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--lang auto|zh|en] [--width-mm N]")
+			fmt.Fprintln(os.Stderr, "Usage: actflow render <in.yaml> [-o out.svg] [--png] [--scale 2] [--open] [--theme thesis|clean|bw] [--lang auto|zh|en] [--compact] [--phase-style band|dashed] [--font-family <stack|inherit>] [--width-mm N]")
 			return 0
 		case a == "-o" || a == "--output":
 			if i+1 >= len(args) {
@@ -120,6 +120,26 @@ func cmdRender(args []string) int {
 			langOverride = args[i]
 		case strings.HasPrefix(a, "--lang="):
 			langOverride = strings.TrimPrefix(a, "--lang=")
+		case a == "--compact":
+			compactOverride = true
+		case a == "--phase-style":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "error: --phase-style requires a value (band|dashed)")
+				return 2
+			}
+			i++
+			phaseStyleOverride = args[i]
+		case strings.HasPrefix(a, "--phase-style="):
+			phaseStyleOverride = strings.TrimPrefix(a, "--phase-style=")
+		case a == "--font-family":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "error: --font-family requires a value")
+				return 2
+			}
+			i++
+			fontFamilyOverride = args[i]
+		case strings.HasPrefix(a, "--font-family="):
+			fontFamilyOverride = strings.TrimPrefix(a, "--font-family=")
 		case a == "--width-mm":
 			if i+1 >= len(args) {
 				fmt.Fprintln(os.Stderr, "error: --width-mm requires a float value")
@@ -168,6 +188,15 @@ func cmdRender(args []string) int {
 	}
 	if langOverride != "" {
 		diag.ApplyLang(langOverride)
+	}
+	if compactOverride {
+		diag.Compact = true
+	}
+	if phaseStyleOverride != "" {
+		diag.PhaseStyle = strings.ToLower(strings.TrimSpace(phaseStyleOverride))
+	}
+	if fontFamilyOverride != "" {
+		diag.FontFamily = strings.TrimSpace(fontFamilyOverride)
 	}
 	if widthMM >= 0 {
 		diag.WidthMM = widthMM

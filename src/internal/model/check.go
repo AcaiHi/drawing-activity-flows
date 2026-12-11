@@ -73,6 +73,9 @@ func Check(d *Diagram, strictUML bool) CheckResult {
 	if d.Lang != "" && d.Lang != "auto" && d.Lang != "zh" && d.Lang != "en" {
 		res.addErr("lang", "unknown lang %q (valid: auto, zh, en)", d.Lang)
 	}
+	if d.PhaseStyle != "" && d.PhaseStyle != "band" && d.PhaseStyle != "dashed" {
+		res.addErr("phase_style", "unknown phase_style %q (valid: band, dashed)", d.PhaseStyle)
+	}
 	if d.BoxWidth < 0 {
 		res.addErr("box_width", "box_width must be >= 0 (got %d)", d.BoxWidth)
 	}

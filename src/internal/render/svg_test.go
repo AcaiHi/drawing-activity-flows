@@ -207,3 +207,67 @@ links:
 		}
 	}
 }
+
+func TestCompactDashedAndInheritFont(t *testing.T) {
+	yml := `
+title: Compact Dashed Web Flow
+theme: clean
+compact: true
+phase_style: dashed
+font_family: inherit
+phases:
+  - id: p1
+    title: "Stage 1: Parse"
+    color: slate
+    nodes:
+      - type: start
+      - type: step
+        id: s1
+        label: Parse incoming payload
+  - id: p2
+    title: "Stage 2: Emit"
+    color: teal
+    nodes:
+      - type: step
+        id: s2
+        label: Emit vector output
+      - type: end
+`
+	d, err := model.ParseYAML([]byte(yml))
+	if err != nil {
+		t.Fatalf("ParseYAML: %v", err)
+	}
+	res := model.Check(d, true)
+	if !res.OK() || len(res.Warnings) != 0 {
+		t.Fatalf("Check failed: err=%v warn=%v", res.Errors, res.Warnings)
+	}
+	th, _ := theme.Get(d.Theme)
+	sc, err := layout.Build(d, th)
+	if err != nil {
+		t.Fatalf("Build: %v", err)
+	}
+	if sc.StepH != 34 {
+		t.Fatalf("expected compact step height 34, got %.1f", sc.StepH)
+	}
+	svg := render.ToSVG(sc)
+	assertSVGPurity(t, svg)
+
+	if !strings.Contains(svg, `stroke-dasharray="7,4"`) {
+		t.Errorf("expected dashed phase group frame stroke-dasharray=\"7,4\"")
+	}
+	if strings.Contains(svg, `font-family=`) {
+		t.Errorf("expected font_family: inherit to omit font-family attributes")
+	}
+	if !strings.Contains(svg, `height="34" rx="7"`) {
+		t.Errorf("expected compact 34px step rect in SVG")
+	}
+}
+
+func TestCrossPlatformBrowserCandidates(t *testing.T) {
+	for _, goos := range []string{"windows", "darwin", "linux"} {
+		list := render.BrowserCandidatesForOS(goos)
+		if len(list) == 0 {
+			t.Errorf("expected non-empty headless browser candidates for %s", goos)
+		}
+	}
+}

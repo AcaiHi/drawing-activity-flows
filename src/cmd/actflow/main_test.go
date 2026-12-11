@@ -104,3 +104,37 @@ nodes:
 		t.Fatalf("expected invalid --lang to fail check")
 	}
 }
+
+func TestCLILayoutOptionsAndVersion(t *testing.T) {
+	if code := run([]string{"--version"}); code != 0 {
+		t.Fatalf("--version failed with code %d", code)
+	}
+	tmp := t.TempDir()
+	yamlPath := filepath.Join(tmp, "phased.yaml")
+	yml := `title: Phased Flow
+phases:
+  - id: p1
+    title: "Phase 1: Init"
+    nodes:
+      - type: start
+      - type: step
+        id: s1
+        label: Initialize config
+      - type: end
+`
+	if err := os.WriteFile(yamlPath, []byte(yml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	svgPath := filepath.Join(tmp, "out.svg")
+	if code := run([]string{"render", yamlPath, "-o", svgPath, "--compact", "--phase-style", "dashed", "--font-family", "inherit"}); code != 0 {
+		t.Fatalf("render with layout options failed with code %d", code)
+	}
+	raw, err := os.ReadFile(svgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	svg := string(raw)
+	if !strings.Contains(svg, `height="34" rx="7"`) || !strings.Contains(svg, `stroke-dasharray="7,4"`) || strings.Contains(svg, `font-family=`) {
+		t.Fatalf("CLI layout options not reflected in SVG output")
+	}
+}

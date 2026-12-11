@@ -189,6 +189,8 @@ type Scene struct {
 	WidthMM       float64
 	Title         string
 	Theme         theme.Theme
+	PhaseStyle    string // "band" | "dashed"
+	Compact       bool
 	StepW         float64
 	StepH         float64
 	Phases        []PhaseRect
@@ -206,6 +208,7 @@ type Scene struct {
 // Layout geometry constants tuned for balanced swimlane proportions.
 const (
 	minStepW        = 190.0
+	stepHCompact    = 34.0
 	stepHNoSub      = 44.0
 	stepHWithSub    = 48.0
 	stepLabelSize   = 11.0
@@ -274,12 +277,25 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 
 	lang := d.EffectiveLang()
 	th.FontFamily = th.FontFamilyForLang(lang)
+	if d.FontFamily != "" {
+		if strings.EqualFold(d.FontFamily, "inherit") {
+			th.FontFamily = ""
+		} else {
+			th.FontFamily = d.FontFamily
+		}
+	}
+	phaseStyle := d.PhaseStyle
+	if phaseStyle == "" {
+		phaseStyle = "band"
+	}
 
 	sc := &Scene{
-		WidthMM:  d.WidthMM,
-		Title:    d.Title,
-		Theme:    th,
-		NodeByID: make(map[string]*PlacedNode),
+		WidthMM:    d.WidthMM,
+		Title:      d.Title,
+		Theme:      th,
+		PhaseStyle: phaseStyle,
+		Compact:    d.Compact,
+		NodeByID:   make(map[string]*PlacedNode),
 	}
 
 	// Pass 1: uniform step sizing + node order index for backward/forward rail classification.
@@ -332,9 +348,13 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 			sc.StepH = math.Max(stepHWithSub, float64(maxLabelLines)*15.0+float64(maxSubLines)*13.0+18.0)
 		}
 	} else {
-		sc.StepH = stepHNoSub
-		if maxLabelLines > 1 {
-			sc.StepH = math.Max(stepHNoSub, float64(maxLabelLines)*15.0+20.0)
+		if d.Compact && maxLabelLines == 1 {
+			sc.StepH = stepHCompact
+		} else {
+			sc.StepH = stepHNoSub
+			if maxLabelLines > 1 {
+				sc.StepH = math.Max(stepHNoSub, float64(maxLabelLines)*15.0+20.0)
+			}
 		}
 	}
 
@@ -895,7 +915,7 @@ func Build(d *model.Diagram, th theme.Theme) (*Scene, error) {
 						pillH := 16.0
 						pillY := forkBarY + forkBarH + 7.0
 						pillFill := th.Background
-						if n.PhaseIndex >= 0 && n.PhaseIndex < len(d.Phases) {
+						if phaseStyle != "dashed" && n.PhaseIndex >= 0 && n.PhaseIndex < len(d.Phases) {
 							pillFill = th.PhaseSwatch(d.Phases[n.PhaseIndex].Color, n.PhaseIndex).Fill
 						}
 						sp.texts = append(sp.texts, TextItem{
