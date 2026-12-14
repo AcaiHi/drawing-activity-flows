@@ -131,20 +131,22 @@ drawing-activity-flows/
 
 ## Installation
 
-### Option 1: Prebuilt Binary from GitHub Releases (No Go Required)
+### Option 1: Prebuilt Binary on `PATH` from GitHub Releases (No Go Required)
 
-1. Clone into your agent skills directory:
+1. Download the binary for your OS/arch from [GitHub Releases](https://github.com/AcaiHi/drawing-activity-flows/releases), rename it to `actflow` (`actflow.exe` on Windows), place it in a directory on your `PATH` (such as `~/.local/bin` on macOS/Linux or `%USERPROFILE%\bin` on Windows), and verify with `actflow --version`.
+2. Clone the skill into your agent skills directory:
    ```bash
    git clone https://github.com/AcaiHi/drawing-activity-flows.git ~/.claude/skills/drawing-activity-flows
    ```
-2. Download the binary for your OS/arch from [GitHub Releases](https://github.com/AcaiHi/drawing-activity-flows/releases) and place it at `~/.claude/skills/drawing-activity-flows/bin/actflow` (`actflow.exe` on Windows).
 
-### Option 2: Build from Source (Go 1.24+)
+### Option 2: Install from Source into `PATH` (Go 1.24+)
 
 ```bash
 git clone https://github.com/AcaiHi/drawing-activity-flows.git ~/.claude/skills/drawing-activity-flows
 cd ~/.claude/skills/drawing-activity-flows/src
-go build -ldflags "-s -w -X main.version=v1.1.0" -o ../bin/actflow ./cmd/actflow   # append .exe on Windows
+
+# Installs `actflow` into $(go env GOPATH)/bin (ensure it is on your PATH)
+go install -ldflags "-s -w -X main.version=v1.1.1" ./cmd/actflow
 
 # Optional: run full test suite with race detector
 go test -race -cover ./...

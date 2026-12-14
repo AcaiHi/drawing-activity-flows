@@ -7,13 +7,9 @@ description: 使用內建 Go 工具 actflow 將宣告式 YAML 流程定義編譯
 
 以宣告式 YAML 描述控制流，由原生編譯的 Go 單檔執行檔 `actflow` 自動排版並產出純向量、零重疊、可安全匯入 Visio 的 UML 活動圖（SVG 與高解析 PNG）。直接執行執行檔即可，無需讀取原始碼。
 
-## 執行檔位置（勿用相對路徑 `bin/actflow.exe`）
+## 執行前提
 
-代理人的工作目錄通常位於專案根目錄而非本技能目錄，請一律使用完整路徑呼叫：
-- **PowerShell (Windows)**：`$EXE = "$HOME\.agents-hub\skills\drawing-activity-flows\bin\actflow.exe"`（若未安裝 `.agents-hub`，改用 `"$HOME\.claude\skills\drawing-activity-flows\bin\actflow.exe"`）
-- **Bash / macOS / Linux**：`EXE="$HOME/.claude/skills/drawing-activity-flows/bin/actflow"`
-
-若本機尚無編譯檔，於本技能 `src/` 目錄執行 `go build -ldflags "-s -w" -o ../bin/actflow ./cmd/actflow`（Windows 為 `../bin/actflow.exe`）。
+本技能假設 `actflow` 已安裝於系統 `PATH`；若尚未安裝，請見 [README.md](README.md) 安裝指南。
 
 ## 依賴說明
 
@@ -22,18 +18,18 @@ description: 使用內建 Go 工具 actflow 將宣告式 YAML 流程定義編譯
 
 ## 快速上手
 
-```powershell
+```bash
 # 1. 建立起步範本（--template 支援 minimal 或 swimlane）
-& $EXE init flow.yaml --template swimlane
+actflow init flow.yaml --template swimlane
 
 # 2. 靜態檢查 YAML 語法、節點參照與 UML 撰寫規範
-& $EXE check flow.yaml --strict-uml
+actflow check flow.yaml --strict-uml
 
 # 3. 產出純向量 SVG 與 2x 高解析度 PNG
-& $EXE render flow.yaml --theme clean --png --scale 2
+actflow render flow.yaml --theme clean --png --scale 2
 
 # 4. 查看版本
-& $EXE --version
+actflow --version
 ```
 
 ## 工作流程
