@@ -4,6 +4,16 @@
 
 ---
 
+## [1.1.1] - 2026-12-14
+
+接入跨倉庫靜態品質守門員 `AcaiHi/skill-ci`（`skill-hygiene.yml@v1`）並消除技能文件本機路徑耦合（#11）。
+
+### Changed
+- **CI 接入 `hygiene` 品質閘道**：於 `.github/workflows/ci.yml` 新增獨立 `hygiene` job，對每次 push 與 PR 自動執行開源 Skill 衛生檢查。
+- **跨平台 `PATH` 命令契約**：移除 `SKILL.md` 與 `README.md` 中的 `$EXE` 與個人技能中樞路徑探測樣板，改以 `actflow` 直接呼叫，並於 `README.md` / `README.en.md` 補齊 `go install` 與加入 `PATH` 標準安裝指南。
+
+---
+
 ## [1.1.0] - 2026-12-11
 
 透過 `/evolving-workflows` 盤點跨專案 41 個真實使用 session（涵蓋學術論文演算法圖、程式教學網站數十題流程提示圖、開源專案雙語架構圖），將現場捕獲的 5 類高訊號缺陷與需求拆分為獨立 Issue 與 PR，全數經 Red → Green 回歸測試與 CI 綠燈驗證後合併（#1–#10）。

@@ -110,23 +110,21 @@
 不透過 Agent 也能直接在終端機獨立執行：
 
 ```bash
-EXE=~/.claude/skills/drawing-activity-flows/bin/actflow.exe   # macOS / Linux 省略 .exe
-
 # 1. 建立起步範本（minimal 或 swimlane）
-$EXE init flow.yaml --template swimlane
+actflow init flow.yaml --template swimlane
 
 # 2. 靜態與嚴格 UML 驗證（支援 --lang auto|zh|en）
-$EXE check flow.yaml --strict-uml
+actflow check flow.yaml --strict-uml
 
 # 3. 編譯為純向量 SVG 與 2x 高解析 PNG
-$EXE render flow.yaml --theme clean --png --scale 2
+actflow render flow.yaml --theme clean --png --scale 2
 
 # 4. 進階外觀覆寫：純白底虛線框＋緊湊單行＋網頁繼承字型＋固定實體寬度
-$EXE render flow.yaml --theme thesis --phase-style dashed --compact --width-mm 150 --png
-$EXE render flow.yaml --theme clean --font-family inherit --lang en -o flow-web.svg
+actflow render flow.yaml --theme thesis --phase-style dashed --compact --width-mm 150 --png
+actflow render flow.yaml --theme clean --font-family inherit --lang en -o flow-web.svg
 
 # 5. 查看版本
-$EXE --version
+actflow --version
 ```
 
 完整 YAML 欄位規格、色票鍵名與前測迴圈（while-loop）撰寫技巧請見 [reference/dsl-spec.md](reference/dsl-spec.md) 與 [SKILL.md](SKILL.md)。
@@ -172,20 +170,22 @@ drawing-activity-flows/
 
 ## 安裝
 
-### 方式一：從 GitHub Releases 直接下載執行檔（免安裝 Go）
+### 方式一：從 GitHub Releases 下載執行檔並加入 `PATH`（免安裝 Go）
 
-1. 下載此 skill 到你的技能目錄：
+1. 前往 [Releases](https://github.com/AcaiHi/drawing-activity-flows/releases) 下載對應作業系統的二進位檔，重新命名為 `actflow`（Windows 為 `actflow.exe`），放入任一已在系統 `PATH` 中的目錄（例如 Linux/macOS 的 `~/.local/bin` 或 Windows 的 `%USERPROFILE%\bin`），並以 `actflow --version` 確認生效。
+2. 將此 skill 放進你的 Agent 技能目錄（例如 `~/.claude/skills/drawing-activity-flows`）：
    ```bash
    git clone https://github.com/AcaiHi/drawing-activity-flows.git ~/.claude/skills/drawing-activity-flows
    ```
-2. 前往 [Releases](https://github.com/AcaiHi/drawing-activity-flows/releases) 下載對應作業系統的二進位檔，放入 `~/.claude/skills/drawing-activity-flows/bin/actflow`（Windows 為 `actflow.exe`）。
 
-### 方式二：從原始碼自行編譯（需 Go 1.24+）
+### 方式二：從原始碼自行編譯並安裝至 `PATH`（需 Go 1.24+）
 
 ```bash
 git clone https://github.com/AcaiHi/drawing-activity-flows.git ~/.claude/skills/drawing-activity-flows
 cd ~/.claude/skills/drawing-activity-flows/src
-go build -ldflags "-s -w -X main.version=v1.1.0" -o ../bin/actflow.exe ./cmd/actflow   # macOS / Linux 省略 .exe
+
+# 編譯並安裝至 $(go env GOPATH)/bin（請確認該目錄已加入 PATH）
+go install -ldflags "-s -w -X main.version=v1.1.1" ./cmd/actflow
 
 # 選用：執行完整回歸與競態測試
 go test -race -cover ./...
